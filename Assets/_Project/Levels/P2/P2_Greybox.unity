@@ -51151,7 +51151,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13e58d4fde8283d40b57b024c46e2d30, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.CameraSystem.IsometricCameraFollow
-  target: {fileID: 0}
+  target: {fileID: 1945976801}
   aim: {fileID: 0}
   pitch: 50
   yaw: 45
@@ -56328,7 +56328,7 @@ MonoBehaviour:
   input: {fileID: 0}
   cam: {fileID: 0}
   aimHeight: 1
-  aimMarker: {fileID: 0}
+  aimMarker: {fileID: 1006797551}
 --- !u!114 &1945976797
 MonoBehaviour:
   m_ObjectHideFlags: 0
