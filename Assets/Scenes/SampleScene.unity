@@ -628,9 +628,9 @@ MonoBehaviour:
   targetMask:
     serializedVersion: 2
     m_Bits: 2048
-  range: 1.2
+  range: 3
   arcAngle: 120
-  damage: 1
+  damage: 12
   knockback: 6
   windup: 0.08
   active: 0.12
@@ -709,7 +709,7 @@ MonoBehaviour:
   throwWithoutMarks: 0
   speed: 16
   hitRadius: 0.7
-  baseDamage: 12
+  baseDamage: 8
   damageFalloffPerHit: 1
   minDamage: 1
   knockback: 4
