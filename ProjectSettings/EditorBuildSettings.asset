@@ -6,6 +6,30 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 394df50bc658b6740969c688cfc9270e
+  - enabled: 1
+    path: Assets/_Project/Levels/P1/P1_Greybox.unity
+    guid: eea3f9e5ed867785c889a7d2752722ff
+  - enabled: 1
+    path: Assets/_Project/Levels/P2/P2_Greybox.unity
+    guid: 85d4d6a91387fa844a21f1d13c418ea0
+  - enabled: 1
+    path: Assets/_Project/Levels/P3/P3_Greybox.unity
+    guid: e4a7d6a993ecf9154bdb1bcc3e871996
+  - enabled: 1
+    path: Assets/_Project/Levels/P4/P4_Greybox.unity
+    guid: 36fb9e8f45948b94ebda5763968db182
+  - enabled: 1
+    path: Assets/_Project/Levels/P5/P5_Greybox.unity
+    guid: 1e42f6459720a6d4fb123f50e4094699
+  - enabled: 1
+    path: Assets/_Project/Levels/P6/P6_Greybox.unity
+    guid: 6acc9724330444d4a8c7a8a8aee6037a
+  - enabled: 1
+    path: Assets/_Project/Levels/P7/P7_Greybox.unity
+    guid: 223761229e0716d4699a974f4cf86fc7
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
