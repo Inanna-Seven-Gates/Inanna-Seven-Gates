@@ -1352,7 +1352,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b27ffd826b9be7e4aa77dea2543f2d05, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
-  gameScene: SampleScene
+  gameScene: P1_Greybox
   btnContinue: {fileID: 778725019}
   creditsPanel: {fileID: 463876952}
   menuButtons: {fileID: 1257520006}
