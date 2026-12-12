@@ -145,7 +145,6 @@ namespace Inanna.Levels
             for (int i = 0; i < gates.Length; i++)
             {
                 if (gates[i] == null || gates[i] is ILockable) continue;
-                Debug.LogWarning($"{name}: {gates[i].GetType().Name} não implementa ILockable e foi removido das passagens.", this);
                 gates[i] = null;
             }
         }

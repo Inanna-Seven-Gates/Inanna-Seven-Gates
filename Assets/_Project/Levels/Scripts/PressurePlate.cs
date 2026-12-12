@@ -77,7 +77,6 @@ namespace Inanna.Levels
             for (int i = 0; i < targets.Length; i++)
             {
                 if (targets[i] == null || targets[i] is ITriggerable) continue;
-                Debug.LogWarning($"{name}: {targets[i].GetType().Name} não implementa ITriggerable e foi removido dos alvos.", this);
                 targets[i] = null;
             }
         }

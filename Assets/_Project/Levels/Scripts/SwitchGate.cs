@@ -70,7 +70,6 @@ namespace Inanna.Levels
             for (int i = 0; i < items.Length; i++)
             {
                 if (items[i] == null || required.IsInstanceOfType(items[i])) continue;
-                Debug.LogWarning($"{name}: {items[i].GetType().Name} não implementa {required.Name} e foi removido.", this);
                 items[i] = null;
             }
         }

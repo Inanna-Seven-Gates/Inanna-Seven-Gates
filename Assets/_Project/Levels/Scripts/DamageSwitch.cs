@@ -76,7 +76,6 @@ namespace Inanna.Levels
         {
             if (!Application.isPlaying)
             {
-                Debug.LogWarning($"{name}: entre no Play mode para acionar.", this);
                 return;
             }
             Activate();
@@ -87,7 +86,6 @@ namespace Inanna.Levels
             for (int i = 0; i < targets.Length; i++)
             {
                 if (targets[i] == null || targets[i] is IActivatable) continue;
-                Debug.LogWarning($"{name}: {targets[i].GetType().Name} não implementa IActivatable e foi removido dos alvos.", this);
                 targets[i] = null;
             }
         }

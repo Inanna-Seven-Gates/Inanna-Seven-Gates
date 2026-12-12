@@ -146,7 +146,6 @@ namespace Inanna.Levels
         {
             if (!Application.isPlaying)
             {
-                Debug.LogWarning($"{name}: enter Play mode to start the raid.", this);
                 return;
             }
             Activate();
@@ -157,7 +156,6 @@ namespace Inanna.Levels
             for (int i = 0; i < lockables.Length; i++)
             {
                 if (lockables[i] == null || lockables[i] is ILockable) continue;
-                Debug.LogWarning($"{name}: {lockables[i].GetType().Name} does not implement ILockable and was removed.", this);
                 lockables[i] = null;
             }
         }

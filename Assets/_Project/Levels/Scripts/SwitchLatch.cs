@@ -53,7 +53,6 @@ namespace Inanna.Levels
             for (int i = 0; i < switches.Length; i++)
             {
                 if (switches[i] == null || switches[i] is ISwitch) continue;
-                Debug.LogWarning($"{name}: {switches[i].GetType().Name} does not implement ISwitch and was removed.", this);
                 switches[i] = null;
             }
         }

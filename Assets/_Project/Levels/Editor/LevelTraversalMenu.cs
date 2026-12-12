@@ -17,8 +17,7 @@ namespace Inanna.Levels.EditorTools
         {
             var report = RouteValidator.ValidateActiveScene();
             Draw(report);
-            if (report.Passed) Debug.Log(report.ToString());
-            else Debug.LogError(report.ToString());
+            EditorUtility.DisplayDialog("Validação do percurso", report.ToString(), "Fechar");
         }
 
         static void Draw(TraversalReport report)

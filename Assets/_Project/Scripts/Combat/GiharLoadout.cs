@@ -16,8 +16,6 @@ namespace Inanna.Combat
     public class GiharLoadout : MonoBehaviour
     {
         [SerializeField] int maxGihars = 2;
-        [Tooltip("Mostra um texto de debug no canto da tela.")]
-        [SerializeField] bool showDebugHud = true;
 
         public int Max => maxGihars;
         public int InHand { get; private set; }
@@ -48,12 +46,6 @@ namespace Inanna.Combat
         {
             InHand = Mathf.Min(maxGihars, InHand + 1);
             StateChanged?.Invoke(State);
-        }
-
-        void OnGUI()
-        {
-            if (!showDebugHud) return;
-            GUI.Label(new Rect(12, 10, 400, 24), $"Gihars na mão: {InHand}/{maxGihars}   [{State}]");
         }
     }
 }
