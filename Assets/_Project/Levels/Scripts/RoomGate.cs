@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Inanna.Levels
 {
@@ -19,6 +20,7 @@ namespace Inanna.Levels
         [SerializeField] bool startLocked;
 
         Collider _barsCollider;
+        NavMeshObstacle _obstacle;
         Coroutine _moving;
         bool _stateApplied;
         bool _locked;
@@ -110,11 +112,21 @@ namespace Inanna.Levels
         {
             CacheCollider();
             if (_barsCollider) _barsCollider.enabled = enabled;
+            if (_obstacle) _obstacle.enabled = enabled;
         }
 
         void CacheCollider()
         {
             if (!_barsCollider && bars) _barsCollider = bars.GetComponent<Collider>();
+            if (_obstacle || !Application.isPlaying || !(_barsCollider is BoxCollider box)) return;
+            // Os inimigos andam pela NavMesh e ignoram colisores: a grade trancada precisa recortar a malha.
+            _obstacle = bars.GetComponent<NavMeshObstacle>();
+            if (!_obstacle) _obstacle = bars.gameObject.AddComponent<NavMeshObstacle>();
+            _obstacle.shape = NavMeshObstacleShape.Box;
+            _obstacle.center = box.center;
+            _obstacle.size = box.size + new Vector3(0f, 2f, 0f);
+            _obstacle.carving = true;
+            _obstacle.carveOnlyStationary = false;
         }
     }
 }
