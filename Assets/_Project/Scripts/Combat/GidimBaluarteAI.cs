@@ -45,7 +45,24 @@ namespace Inanna.Combat
         [SerializeField] float blockedKnockback = 3f;
         [SerializeField] Color plantedColor = new(0.3f, 0.6f, 1f, 0.5f);
 
+        [Header("Investida de Escudo")]
+        [SerializeField] float chargeMinRange = 4f;
+        [SerializeField] float chargeMaxRange = 8f;
+        [SerializeField] float chargeDistance = 5.5f;
+        [SerializeField] float chargeTelegraph = 0.8f;
+        [SerializeField] float chargeDuration = 0.45f;
+        [SerializeField] float chargeRecovery = 0.9f;
+
+        [Header("Escolha de golpe")]
+        [SerializeField] float bashWeight = 1f;
+        [SerializeField] float quakeWeight = 0.9f;
+        [SerializeField] float plantWeight = 0.6f;
+        [SerializeField] float chargeWeight = 1.2f;
+
+        enum Move { None, Bash, Quake, Plant, Charge }
+
         Transform _shield;
+        Move _lastMove;
         float _nextAttack;
         float _nextPosture;
         float _plantedUntil;
@@ -76,24 +93,53 @@ namespace Inanna.Combat
 
             if (Time.time >= _nextPosture && PlayerAttackingTowardMe(3f, 50f) && PlayerInFront(60f))
             {
-                RunAction(PlantShield());
+                _lastMove = Move.Plant;
+                RunAction(PlantShield(false));
                 return;
             }
 
-            if (ready && distance <= quakeRange && distance > bashAdvance + bashReach - 0.2f && PlayerInFront(25f))
+            if (ready && PlayerInFront(40f))
             {
-                RunAction(Earthquake());
-                return;
-            }
-
-            if (ready && distance <= bashAdvance + bashReach - 0.2f && PlayerInFront(35f))
-            {
-                RunAction(Random.value < 0.3f ? Earthquake() : ShieldBash());
-                return;
+                Move move = ChooseMove(distance);
+                if (move != Move.None)
+                {
+                    _lastMove = move;
+                    RunAction(move switch
+                    {
+                        Move.Bash => ShieldBash(),
+                        Move.Quake => Earthquake(),
+                        Move.Charge => ShieldCharge(),
+                        _ => PlantShield(true),
+                    });
+                    return;
+                }
             }
 
             if (distance > 1.8f) SetDestination(player.position);
             else StopAgent(false);
+        }
+
+        Move ChooseMove(float distance)
+        {
+            float bashRange = bashAdvance + bashReach - 0.2f;
+            float bash = distance <= bashRange ? bashWeight : 0f;
+            float quake = distance <= quakeRange ? quakeWeight * (distance > bashRange ? 2f : 1f) : 0f;
+            float plant = distance <= bashRange && Time.time >= _nextPosture ? plantWeight : 0f;
+            float charge = distance >= chargeMinRange && distance <= chargeMaxRange ? chargeWeight : 0f;
+            switch (_lastMove)
+            {
+                case Move.Bash: bash *= 0.35f; break;
+                case Move.Quake: quake = distance > bashRange ? 0f : quake * 0.35f; break;
+                case Move.Plant: plant = 0f; break;
+                case Move.Charge: charge *= 0.3f; break;
+            }
+            float total = bash + quake + plant + charge;
+            if (total <= 0f) return Move.None;
+            float roll = Random.value * total;
+            if (roll < bash) return Move.Bash;
+            if (roll < bash + quake) return Move.Quake;
+            if (roll < bash + quake + charge) return Move.Charge;
+            return Move.Plant;
         }
 
         float ModifyIncomingDamage(DamageInfo info)
@@ -140,6 +186,24 @@ namespace Inanna.Combat
             yield return new WaitForSeconds(0.6f);
         }
 
+        IEnumerator ShieldCharge()
+        {
+            StopAgent();
+            AttackTelegraph telegraph = Telegraph;
+            telegraph?.ShowRect(chargeDistance + bashReach, bashWidth, telegraphColor);
+            yield return Windup(chargeTelegraph, 0.6f, t => telegraph?.SetProgress(t), turnSpeed);
+            if (ActionInterrupted) yield break;
+
+            telegraph?.SetColor(activeAttackColor);
+            _hitLanded = false;
+            yield return Dash(transform.forward, chargeDistance, chargeDuration, TryBashHit);
+            TryBashHit();
+            yield return new WaitForSeconds(0.15f);
+            telegraph?.Hide();
+            _nextAttack = Time.time + bashCooldown;
+            yield return new WaitForSeconds(chargeRecovery);
+        }
+
         void TryBashHit()
         {
             if (_hitLanded || !PlayerInRect(bashReach, bashWidth * 0.5f)) return;
@@ -167,13 +231,19 @@ namespace Inanna.Combat
             yield return new WaitForSeconds(0.8f);
         }
 
-        IEnumerator PlantShield()
+        IEnumerator PlantShield(bool followWithBash)
         {
             StopAgent();
             _plantedUntil = Time.time + plantedDuration;
             _nextPosture = Time.time + postureCooldown;
             Telegraph?.ShowSector(120f, 1.4f, plantedColor, 1f);
             while (IsPlanted) yield return null;
+            _plantedUntil = 0f;
+            if (followWithBash && PlayerDistance <= bashAdvance + bashReach && PlayerInFront(50f))
+            {
+                _lastMove = Move.Bash;
+                yield return ShieldBash();
+            }
         }
 
         protected override void OnActionFinished()

@@ -38,6 +38,14 @@ namespace Inanna.Combat
         [Tooltip("Tempo máximo para alcançar a Inanna depois de ganhar a vez de atacar.")]
         [SerializeField] float engageTimeout = 3f;
 
+        [Header("Movimento vivo")]
+        [Tooltip("Quanto (graus) cada Errante ronda para os lados enquanto espera a vez.")]
+        [SerializeField] float prowlAngle = 28f;
+        [SerializeField] float engageSpeedMultiplier = 1.2f;
+        [Range(0f, 1f)] [SerializeField] float hopBackChance = 0.65f;
+        [SerializeField] float hopBackDistance = 1.3f;
+        [Range(0f, 1f)] [SerializeField] float feintChance = 0.18f;
+
         static readonly List<GidimErranteAI> Active = new();
         static readonly HashSet<GidimErranteAI> Attackers = new();
         static readonly List<GidimErranteAI> Group = new();
@@ -46,6 +54,11 @@ namespace Inanna.Combat
         float _engagedUntil;
         float _slotAngle;
         float _nextSlotUpdate;
+        bool _plannedStab;
+        bool _attackLanded;
+        float _prowlPhase;
+        float _prowlSpeed;
+        int _sameAttackStreak;
 
         protected override bool InterruptedByHits => true;
 
@@ -54,6 +67,8 @@ namespace Inanna.Combat
             InitializeBase(moveSpeed, 0.15f);
             loseInterestRange = Mathf.Max(loseInterestRange, detectionRange);
             _nextAttack = Time.time + Random.Range(0.2f, 0.8f);
+            _prowlPhase = Random.Range(0f, 10f);
+            _prowlSpeed = Random.Range(0.5f, 0.9f) * (Random.value < 0.5f ? -1f : 1f);
             Active.Add(this);
         }
 
@@ -77,14 +92,16 @@ namespace Inanna.Combat
             float distance = PlayerDistance;
             bool engaged = UpdateEngagement(distance);
 
-            if (engaged && distance <= Mathf.Max(verticalRange, stabRange + stabLunge))
+            if (agent) agent.speed = moveSpeed * SpeedVariance * (engaged ? engageSpeedMultiplier : 1f);
+            float plannedRange = _plannedStab ? stabRange + stabLunge * 0.5f : verticalRange;
+            if (engaged && distance <= plannedRange)
             {
-                bool stab = distance > verticalRange || Random.value < 0.5f;
-                RunAction(stab ? Stab() : VerticalCut());
+                if (Random.value < feintChance) RunAction(Feint());
+                else RunAction(_plannedStab ? Stab() : VerticalCut());
                 return;
             }
 
-            Vector3 slot = SlotPosition(engaged ? flankRadius : waitRadius);
+            Vector3 slot = SlotPosition(engaged ? flankRadius : waitRadius, !engaged);
             if (FlatDistance(transform.position, slot) <= 0.3f) StopAgent(false);
             else if (!SetDestination(slot, 1.5f)) SetDestination(player.position);
         }
@@ -105,20 +122,49 @@ namespace Inanna.Combat
                 {
                     Attackers.Add(this);
                     _engagedUntil = Time.time + engageTimeout;
+                    PlanNextAttack();
                     return true;
                 }
             }
             return engaged;
         }
 
-        Vector3 SlotPosition(float radius)
+        void PlanNextAttack()
+        {
+            bool stab = _sameAttackStreak >= 1 ? !_plannedStab : Random.value < 0.5f;
+            _sameAttackStreak = stab == _plannedStab ? _sameAttackStreak + 1 : 0;
+            _plannedStab = stab;
+        }
+
+        Vector3 SlotPosition(float radius, bool prowl)
         {
             if (Time.time >= _nextSlotUpdate)
             {
                 _nextSlotUpdate = Time.time + 0.25f;
                 _slotAngle = ComputeSlotAngle();
             }
-            return player.position + Quaternion.Euler(0f, _slotAngle, 0f) * Vector3.forward * radius;
+            float angle = _slotAngle;
+            if (prowl)
+            {
+                _prowlPhase += Time.deltaTime * _prowlSpeed;
+                angle += Mathf.Sin(_prowlPhase) * prowlAngle;
+                radius += Mathf.Sin(_prowlPhase * 1.7f) * 0.4f;
+            }
+            return player.position + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * radius;
+        }
+
+        /// <summary>Avança como quem vai golpear e desvia para o lado no último instante.</summary>
+        IEnumerator Feint()
+        {
+            StopAgent();
+            AttackTelegraph telegraph = Telegraph;
+            telegraph?.ShowSector(attackAngle * 2f, verticalRange, telegraphColor);
+            yield return Windup(0.2f, 1f, t => telegraph?.SetProgress(t * 0.4f));
+            telegraph?.Hide();
+            if (ActionInterrupted) yield break;
+            yield return Hop(SideDirection(Random.value < 0.5f ? 1 : -1), 1.2f, 0.14f);
+            _engagedUntil = Time.time + engageTimeout;
+            _attackLanded = false;
         }
 
         /// <summary>Divide o círculo ao redor da Inanna entre o grupo, mantendo cada um perto do lado onde já está.</summary>
@@ -172,7 +218,15 @@ namespace Inanna.Combat
             TryHit();
             yield return new WaitForSeconds(hitboxDuration);
             telegraph?.Hide();
-            yield return new WaitForSeconds(0.25f);
+            _attackLanded = true;
+            yield return new WaitForSeconds(0.15f);
+            yield return HopBack();
+        }
+
+        IEnumerator HopBack()
+        {
+            if (Random.value < hopBackChance) yield return Hop(-DirectionToPlayer() + SideDirection(Random.value < 0.5f ? 1 : -1) * 0.5f, hopBackDistance);
+            else yield return new WaitForSeconds(0.15f);
         }
 
         IEnumerator VerticalCut()
@@ -187,12 +241,16 @@ namespace Inanna.Combat
             if (PlayerInSector(verticalRange, attackAngle)) DamagePlayer(damage, knockback);
             yield return new WaitForSeconds(hitboxDuration);
             telegraph?.Hide();
-            yield return new WaitForSeconds(0.3f);
+            _attackLanded = true;
+            yield return new WaitForSeconds(0.2f);
+            yield return HopBack();
         }
 
         protected override void OnActionFinished()
         {
+            if (!_attackLanded && Attackers.Contains(this) && !ActionInterrupted && !Dead) return;
             Attackers.Remove(this);
+            _attackLanded = false;
             _nextAttack = Time.time + attackCooldown * Random.Range(0.85f, 1.25f);
         }
 

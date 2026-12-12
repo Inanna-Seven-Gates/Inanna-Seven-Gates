@@ -34,6 +34,8 @@ namespace Inanna.Combat
         protected PlayerMelee PlayerMelee { get; private set; }
         protected PlayerMotor PlayerMotor { get; private set; }
         protected Vector3 SpawnPosition { get; private set; }
+        /// <summary>Variação individual de velocidade, para o grupo não andar em sincronia.</summary>
+        protected float SpeedVariance { get; private set; } = 1f;
         protected float StunUntil { get; private set; }
         protected bool Dead { get; private set; }
         protected float PlayerDistance => player ? FlatDistance(transform.position, player.position) : float.MaxValue;
@@ -96,9 +98,10 @@ namespace Inanna.Combat
                 if (playerObject) player = playerObject.transform;
             }
             SpawnPosition = transform.position;
+            SpeedVariance = Random.Range(0.92f, 1.08f);
             if (agent)
             {
-                agent.speed = speed;
+                agent.speed = speed * SpeedVariance;
                 agent.stoppingDistance = stoppingDistance;
                 agent.updateRotation = false;
             }
@@ -177,8 +180,8 @@ namespace Inanna.Combat
         {
             if (!agent || !agent.enabled) return false;
             if (agent.isOnNavMesh) return true;
-            if (!NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 2.5f, agent.areaMask)) return false;
-            if (Mathf.Abs(hit.position.y - transform.position.y) > floorHeightTolerance) return false;
+            if (!NavMesh.SamplePosition(FootPosition, out NavMeshHit hit, 2.5f, agent.areaMask)) return false;
+            if (Mathf.Abs(hit.position.y - FootPosition.y) > floorHeightTolerance) return false;
             return agent.Warp(hit.position);
         }
 
@@ -186,11 +189,15 @@ namespace Inanna.Combat
         {
             if (!agent || !agent.enabled || !agent.isOnNavMesh) return false;
             if (!NavMesh.SamplePosition(destination, out NavMeshHit hit, sampleDistance, agent.areaMask)) return false;
-            if (Mathf.Abs(hit.position.y - transform.position.y) > floorHeightTolerance) return false;
+            if (Mathf.Abs(hit.position.y - FootPosition.y) > floorHeightTolerance) return false;
             agent.isStopped = false;
             agent.SetDestination(hit.position);
             return true;
         }
+
+        /// <summary>Posição dos pés: o agente fica baseOffset (escalado) acima da NavMesh.</summary>
+        protected Vector3 FootPosition =>
+            agent ? transform.position - Vector3.up * (agent.baseOffset * transform.lossyScale.y) : transform.position;
 
         protected void StopAgent(bool clearPath = true)
         {
@@ -295,9 +302,27 @@ namespace Inanna.Combat
             _action = StartCoroutine(ActionWrapper(routine));
         }
 
+        // As sub-rotinas são executadas aqui dentro (e não com yield return direto) para que cancelar a ação
+        // pare tudo: o StopCoroutine do Unity não interrompe corrotinas aninhadas.
         IEnumerator ActionWrapper(IEnumerator routine)
         {
-            yield return routine;
+            var stack = new System.Collections.Generic.Stack<IEnumerator>();
+            stack.Push(routine);
+            while (stack.Count > 0)
+            {
+                IEnumerator current = stack.Peek();
+                if (!current.MoveNext())
+                {
+                    stack.Pop();
+                    continue;
+                }
+                if (current.Current is IEnumerator nested)
+                {
+                    stack.Push(nested);
+                    continue;
+                }
+                yield return current.Current;
+            }
             _action = null;
             _telegraph?.Hide();
             OnActionFinished();
@@ -356,10 +381,24 @@ namespace Inanna.Combat
             }
         }
 
+        /// <summary>Salto curto (recuo ou passo lateral) que respeita a NavMesh.</summary>
+        protected IEnumerator Hop(Vector3 direction, float distance, float duration = 0.16f)
+        {
+            direction.y = 0f;
+            if (direction.sqrMagnitude < 0.0001f) yield break;
+            if (agent && agent.enabled && agent.isOnNavMesh &&
+                NavMesh.Raycast(transform.position, transform.position + direction.normalized * distance, out NavMeshHit hit, agent.areaMask))
+                distance = Mathf.Max(0f, hit.distance - 0.2f);
+            if (distance > 0.2f) yield return Dash(direction, distance, duration);
+        }
+
+        protected Vector3 SideDirection(int side) => Vector3.Cross(Vector3.up, DirectionToPlayer()) * side;
+
         public virtual void Stun(float duration)
         {
             if (duration <= 0f || health && health.IsDead) return;
             StunUntil = Mathf.Max(StunUntil, Time.time + duration);
+            StunFx.Attach(transform, StunUntil - Time.time);
             CancelAction();
             StopAgent();
         }

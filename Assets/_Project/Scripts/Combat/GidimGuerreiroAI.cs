@@ -6,7 +6,8 @@ namespace Inanna.Combat
 {
     /// <summary>
     /// Guerreiro: desvia para o lado quando Inanna começa um ataque de frente e responde com a Estocada de Resposta.
-    /// Ataca com o Corte Cruzado (dois cortes seguidos) e circula a Inanna enquanto se recupera.
+    /// Alterna o Corte Cruzado (dois cortes seguidos, de perto) e a Estocada (investida de meia distância),
+    /// circulando a Inanna enquanto se recupera.
     /// </summary>
     [RequireComponent(typeof(Health), typeof(NavMeshAgent))]
     public class GidimGuerreiroAI : GidimAIBase
@@ -36,15 +37,32 @@ namespace Inanna.Combat
         [Header("Movimento")]
         [SerializeField] float strafeDistance = 2.4f;
 
+        [Header("Escolha de golpe")]
+        [Tooltip("Chance de abrir com a Estocada à meia distância em vez de chegar perto para o Corte Cruzado.")]
+        [Range(0f, 1f)] [SerializeField] float thrustChance = 0.4f;
+
+        [Header("Movimento vivo")]
+        [Range(0f, 1f)] [SerializeField] float feintChance = 0.22f;
+        [Range(0f, 1f)] [SerializeField] float backstepChance = 0.5f;
+        [SerializeField] float backstepDistance = 1.5f;
+
         float _nextDodge;
         float _nextAttack;
         bool _previousPlayerAttack;
-        bool _committed;
         bool _hitLanded;
+        bool _attackCompleted;
+        bool _feinted;
+        bool _plannedThrust;
+        int _sameAttackStreak;
         int _strafeSide = 1;
         float _nextStrafeSwitch;
 
-        void Awake() => InitializeBase(moveSpeed, 0.1f);
+        void Awake()
+        {
+            InitializeBase(moveSpeed, 0.1f);
+            _nextAttack = Time.time + Random.Range(0.2f, 0.6f);
+            PlanNextAttack();
+        }
 
         void Update()
         {
@@ -53,7 +71,7 @@ namespace Inanna.Combat
             _previousPlayerAttack = playerAttacking;
             if (!PrepareTick()) return;
 
-            if (attackStarted && !_committed && Time.time >= _nextDodge && PlayerAttackingTowardMe(dodgeTriggerDistance, 60f))
+            if (attackStarted && !Busy && Time.time >= _nextDodge && PlayerAttackingTowardMe(dodgeTriggerDistance, 60f))
             {
                 RunAction(DodgeAndCounter());
                 return;
@@ -61,14 +79,29 @@ namespace Inanna.Combat
 
             if (Busy) return;
             FacePlayer();
+            float distance = PlayerDistance;
 
             if (Time.time >= _nextAttack)
             {
-                if (PlayerDistance <= attackRange + 0.1f) RunAction(CrossCut());
-                else SetDestination(player.position);
+                if (_plannedThrust && distance <= counterRange + counterLunge * 0.5f && distance > attackRange * 0.6f)
+                    RunAction(Thrust());
+                else if (distance <= attackRange + 0.1f)
+                {
+                    if (!_feinted && Random.value < feintChance) RunAction(Feint());
+                    else RunAction(CrossCut());
+                }
+                else
+                    SetDestination(player.position);
                 return;
             }
             Strafe();
+        }
+
+        void PlanNextAttack()
+        {
+            bool thrust = _sameAttackStreak >= 1 ? !_plannedThrust : Random.value < thrustChance;
+            _sameAttackStreak = thrust == _plannedThrust ? _sameAttackStreak + 1 : 0;
+            _plannedThrust = thrust;
         }
 
         void Strafe()
@@ -81,8 +114,19 @@ namespace Inanna.Combat
             Vector3 fromPlayer = transform.position - player.position;
             fromPlayer.y = 0f;
             if (fromPlayer.sqrMagnitude < 0.01f) fromPlayer = -transform.forward;
-            Vector3 offset = Quaternion.Euler(0f, 30f * _strafeSide, 0f) * fromPlayer.normalized * strafeDistance;
-            if (!SetDestination(player.position + offset, 1.5f)) _strafeSide = -_strafeSide;
+            if (TryStrafe(fromPlayer, _strafeSide)) return;
+            _strafeSide = -_strafeSide;
+            _nextStrafeSwitch = Time.time + Random.Range(1f, 2f);
+            if (TryStrafe(fromPlayer, _strafeSide)) return;
+            // Sem espaço para circular: encurta o cooldown em vez de ficar parado.
+            StopAgent(false);
+            _nextAttack = Mathf.Min(_nextAttack, Time.time + 0.2f);
+        }
+
+        bool TryStrafe(Vector3 fromPlayer, int side)
+        {
+            Vector3 offset = Quaternion.Euler(0f, 30f * side, 0f) * fromPlayer.normalized * strafeDistance;
+            return SetDestination(player.position + offset, 1.5f);
         }
 
         IEnumerator DodgeAndCounter()
@@ -93,6 +137,26 @@ namespace Inanna.Combat
             if (!HasRoom(side))
                 side = HasRoom(-side) ? -side : -toPlayer;
             yield return Dash(side, dodgeDistance, dodgeDuration);
+            yield return CounterThrust();
+        }
+
+        /// <summary>Arma o Corte Cruzado e, em vez de golpear, salta para o lado e ataca logo em seguida.</summary>
+        IEnumerator Feint()
+        {
+            _feinted = true;
+            StopAgent();
+            AttackTelegraph telegraph = Telegraph;
+            telegraph?.ShowSector(crossCutAngle, attackRange, telegraphColor);
+            yield return Windup(attackTelegraph * 0.45f, 1f, t => telegraph?.SetProgress(t * 0.45f));
+            telegraph?.Hide();
+            if (ActionInterrupted) yield break;
+            _strafeSide = -_strafeSide;
+            yield return Hop(SideDirection(_strafeSide), dodgeDistance, dodgeDuration);
+        }
+
+        IEnumerator Thrust()
+        {
+            StopAgent();
             yield return CounterThrust();
         }
 
@@ -108,14 +172,13 @@ namespace Inanna.Combat
             yield return Windup(counterTelegraph, 0.6f, t => telegraph?.SetProgress(t));
             if (ActionInterrupted) yield break;
 
-            _committed = true;
             _hitLanded = false;
             telegraph?.SetColor(activeAttackColor);
             yield return Dash(transform.forward, counterLunge, 0.12f, TryCounterHit);
             TryCounterHit();
             yield return new WaitForSeconds(0.15f);
             telegraph?.Hide();
-            _committed = false;
+            _attackCompleted = true;
             yield return new WaitForSeconds(0.35f);
         }
 
@@ -135,7 +198,6 @@ namespace Inanna.Combat
             telegraph?.ShowSector(crossCutAngle, attackRange, telegraphColor);
             yield return Windup(attackTelegraph, 0.6f, t => telegraph?.SetProgress(t));
             if (ActionInterrupted) yield break;
-            _committed = true;
             telegraph?.SetColor(activeAttackColor);
             if (PlayerInSector(attackRange, halfAngle)) DamagePlayer(damage, knockback);
             yield return new WaitForSeconds(0.1f);
@@ -147,14 +209,21 @@ namespace Inanna.Combat
             if (PlayerInSector(attackRange, halfAngle)) DamagePlayer(damage, knockback);
             yield return new WaitForSeconds(0.12f);
             telegraph?.Hide();
-            _committed = false;
-            yield return new WaitForSeconds(0.35f);
+            _attackCompleted = true;
+            yield return new WaitForSeconds(0.2f);
+            if (Random.value < backstepChance) yield return Hop(-DirectionToPlayer(), backstepDistance, 0.18f);
         }
 
         protected override void OnActionFinished()
         {
-            _committed = false;
-            _nextAttack = Time.time + attackCooldown;
+            if (_attackCompleted)
+            {
+                _feinted = false;
+                _nextAttack = Time.time + attackCooldown * Random.Range(0.8f, 1.15f);
+                PlanNextAttack();
+            }
+            else _nextAttack = Mathf.Min(_nextAttack, Time.time + 0.3f);
+            _attackCompleted = false;
         }
     }
 }
