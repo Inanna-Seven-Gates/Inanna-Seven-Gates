@@ -20,13 +20,13 @@ namespace Inanna.Combat
         [SerializeField] float floorHeightTolerance = 1.1f;
 
         [Header("Gihar")]
-        [SerializeField] float range = 3f;
+        [SerializeField] float range = 2.5f;
         [SerializeField] float damage = 12f;
         [SerializeField] float giharAttacksPerSecond = 1.6f;
 
         [Header("Cetro de Medição")]
-        [SerializeField] float scepterRange = 1.7f;
-        [SerializeField] float scepterDamage = 22f;
+        [SerializeField] float scepterRange = 4f;
+        [SerializeField] float scepterDamage = 18f;
         [SerializeField] float scepterAttacksPerSecond = 0.9f;
 
         [Header("Bracelete")]
@@ -37,6 +37,10 @@ namespace Inanna.Combat
         [SerializeField] float stunRadius = 4.5f;
         [SerializeField] float stunDuration = 3.5f;
         [SerializeField] float stunCooldown = 8f;
+
+        [Header("Manto")]
+        [Tooltip("Por quanto tempo depois de sair do Manto o bônus de dano ainda vale, se o primeiro golpe não ferir ninguém.")]
+        [SerializeField] float ambushGraceTime = 2f;
 
         [Header("Golpe")]
         [Range(30f, 360f)] [SerializeField] float arcAngle = 120f;
@@ -79,6 +83,9 @@ namespace Inanna.Combat
         float _currentRecovery;
         Vector3 _swingDir = Vector3.forward;
         bool _shookThisSwing;
+        float _ambushMultiplier = 1f;
+        float _ambushUntil;
+        bool _ambushLanded;
 
         readonly HashSet<IDamageable> _hitThisSwing = new();
         readonly HashSet<IStunnable> _stunnedThisCast = new();
@@ -141,7 +148,7 @@ namespace Inanna.Combat
 
         void HandleWeaponSelection()
         {
-            if (Blocked || _state != State.Idle || (!input.SelectWeaponPressed && input.WeaponScroll == 0)) return;
+            if (Blocked || _state != State.Idle || !input.SelectWeaponPressed) return;
             if (!progress || !progress.HasScepter)
             {
                 SetWeapon(Weapon.Gihar);
@@ -183,7 +190,15 @@ namespace Inanna.Combat
             _currentRange = UsingScepter ? scepterRange : range;
             _currentDamage = UsingScepter ? scepterDamage : damage;
             if (hasBracelet) _currentDamage *= braceletDamageMultiplier;
-            if (progress) _currentDamage *= progress.ConsumeMantleAmbushDamageMultiplier();
+            if (progress)
+            {
+                float ambush = progress.ConsumeMantleAmbushDamageMultiplier();
+                if (ambush > 1f)
+                {
+                    _ambushMultiplier = ambush;
+                    _ambushUntil = Time.time + ambushGraceTime;
+                }
+            }
 
             _state = State.Windup;
             _stateEnd = Time.time + _currentWindup;
@@ -203,6 +218,8 @@ namespace Inanna.Combat
             motor.FaceDirectionThisFrame(aim.AimDirection);
 
             _stunnedThisCast.Clear();
+            Vector3 feet = transform.position;
+            if (_controller) feet.y = _controller.bounds.min.y;
             int count = Physics.OverlapSphereNonAlloc(transform.position, stunRadius, _buffer, targetMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
@@ -211,6 +228,7 @@ namespace Inanna.Combat
                 IStunnable target = collider.GetComponentInParent<IStunnable>();
                 if (target != null && _stunnedThisCast.Add(target)) target.Stun(stunDuration);
             }
+            StunFx.Shockwave(feet, stunRadius);
 
             if (cameraFollow) cameraFollow.Shake(shakeAmplitude, shakeDuration);
         }
@@ -228,6 +246,8 @@ namespace Inanna.Combat
             _state = State.Recovery;
             _stateEnd = Time.time + _currentRecovery;
             ShowVisual(false);
+            if (_ambushLanded) _ambushMultiplier = 1f;
+            _ambushLanded = false;
         }
 
         void EnterIdle()
@@ -259,7 +279,14 @@ namespace Inanna.Combat
                     continue;
                 }
 
-                target.TakeDamage(new DamageInfo(_currentDamage, origin, direction, knockback, gameObject, true));
+                float amount = _currentDamage;
+                // O bônus do Manto só é gasto num golpe que de fato fere (escudo do Neti não conta).
+                if (_ambushMultiplier > 1f && Time.time <= _ambushUntil && !(target is Health { Invulnerable: true }))
+                {
+                    amount *= _ambushMultiplier;
+                    _ambushLanded = true;
+                }
+                target.TakeDamage(new DamageInfo(amount, origin, direction, knockback, gameObject, true));
                 OnHitLanded();
             }
         }

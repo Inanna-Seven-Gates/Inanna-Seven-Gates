@@ -207,6 +207,7 @@ GameObject:
   - component: {fileID: 5836394607555843518}
   - component: {fileID: 1283538243815087440}
   - component: {fileID: 5665329676496858776}
+  - component: {fileID: 4031160865217016671}
   m_Layer: 10
   m_Name: Inanna
   m_TagString: Player
@@ -214,6 +215,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &4031160865217016671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6829487937535084008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7bb4aa3133998e4589c16a0a530e389, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Player.PlayerHitFeedback
+  flashColor: {r: 1, g: 0.92, b: 0.92, a: 1}
+  flashDuration: 0.1
+  freezeDuration: 0.06
+  freezeTimeScale: 0.1
+  deathColor: {r: 0.35, g: 0.35, b: 0.38, a: 1}
 --- !u!4 &505571760249113489
 Transform:
   m_ObjectHideFlags: 0
@@ -420,11 +438,11 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 769
   floorHeightTolerance: 1.1
-  range: 3
+  range: 2.5
   damage: 12
   giharAttacksPerSecond: 1.6
-  scepterRange: 1.7
-  scepterDamage: 22
+  scepterRange: 4
+  scepterDamage: 18
   scepterAttacksPerSecond: 0.9
   braceletDamageMultiplier: 1.5
   braceletAttackSpeedMultiplier: 1.25
