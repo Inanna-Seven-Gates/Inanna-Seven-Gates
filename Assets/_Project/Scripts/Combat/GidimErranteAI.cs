@@ -59,11 +59,13 @@ namespace Inanna.Combat
         float _prowlPhase;
         float _prowlSpeed;
         int _sameAttackStreak;
+        private EnemyAnimationController animationController;
 
         protected override bool InterruptedByHits => true;
 
         void Awake()
-        {
+        {  
+            animationController = GetComponent<EnemyAnimationController>();
             InitializeBase(moveSpeed, 0.15f);
             loseInterestRange = Mathf.Max(loseInterestRange, detectionRange);
             _nextAttack = Time.time + Random.Range(0.2f, 0.8f);
@@ -201,9 +203,16 @@ namespace Inanna.Combat
         IEnumerator Stab()
         {
             StopAgent();
+
+            animationController?.PlayStab();
+
             AttackTelegraph telegraph = Telegraph;
-            telegraph?.ShowRect(stabRange + stabLunge, stabWidth, telegraphColor);
-            yield return Windup(stabTelegraph, 0.7f, t => telegraph?.SetProgress(t));
+            telegraph?.ShowRect(stabRange + stabLunge,
+                            stabWidth, telegraphColor);
+
+            yield return Windup(stabTelegraph, 0.7f,
+                                t => telegraph?.SetProgress(t));
+
             if (ActionInterrupted) yield break;
 
             telegraph?.SetColor(activeAttackColor);
@@ -220,6 +229,9 @@ namespace Inanna.Combat
             telegraph?.Hide();
             _attackLanded = true;
             yield return new WaitForSeconds(0.15f);
+
+            animationController?.EndAttack();
+
             yield return HopBack();
         }
 
@@ -232,7 +244,11 @@ namespace Inanna.Combat
         IEnumerator VerticalCut()
         {
             StopAgent();
+
+            animationController?.PlayChop();
+
             AttackTelegraph telegraph = Telegraph;
+
             telegraph?.ShowSector(attackAngle * 2f, verticalRange, telegraphColor);
             yield return Windup(verticalTelegraph, 0.6f, t => telegraph?.SetProgress(t));
             if (ActionInterrupted) yield break;
@@ -243,11 +259,16 @@ namespace Inanna.Combat
             telegraph?.Hide();
             _attackLanded = true;
             yield return new WaitForSeconds(0.2f);
+
+            animationController?.EndAttack();
+
             yield return HopBack();
         }
 
         protected override void OnActionFinished()
         {
+            animationController?.EndAttack();
+            
             if (!_attackLanded && Attackers.Contains(this) && !ActionInterrupted && !Dead) return;
             Attackers.Remove(this);
             _attackLanded = false;
