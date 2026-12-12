@@ -21,6 +21,9 @@ namespace Inanna.Combat
         [SerializeField] Color fxColor = new Color(0.45f, 1f, 0.8f, 1f);
         [SerializeField] float fxHeight = 1f;
 
+        [Tooltip("Mantém o corpo na cena (derrotado, não morto): só desliga movimento, colisão e barras.")]
+        [SerializeField] bool keepBody;
+
         /// <summary>True se ESTA morte soltou um resto.</summary>
         public bool DroppedRemnant { get; private set; }
 
@@ -65,11 +68,13 @@ namespace Inanna.Combat
             foreach (Collider body in GetComponentsInChildren<Collider>(true))
                 if (body) body.enabled = false;
 
-            foreach (Renderer visual in GetComponentsInChildren<Renderer>(true))
-                if (visual) visual.enabled = false;
-
             foreach (Canvas canvas in GetComponentsInChildren<Canvas>(true))
                 if (canvas) canvas.enabled = false;
+
+            if (keepBody) return;
+
+            foreach (Renderer visual in GetComponentsInChildren<Renderer>(true))
+                if (visual) visual.enabled = false;
 
             Destroy(gameObject, 0.2f);
         }
