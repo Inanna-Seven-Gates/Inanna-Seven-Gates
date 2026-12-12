@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.AI;
 using Inanna.Player;
 
 namespace Inanna.Combat
@@ -49,6 +50,28 @@ namespace Inanna.Combat
             }
 
             DropResolved?.Invoke(DroppedRemnant);
+            RemoveFromWorld();
+        }
+
+        void RemoveFromWorld()
+        {
+            NavMeshAgent agent = GetComponent<NavMeshAgent>();
+            if (agent)
+            {
+                if (agent.enabled && agent.isOnNavMesh) agent.isStopped = true;
+                agent.enabled = false;
+            }
+
+            foreach (Collider body in GetComponentsInChildren<Collider>(true))
+                if (body) body.enabled = false;
+
+            foreach (Renderer visual in GetComponentsInChildren<Renderer>(true))
+                if (visual) visual.enabled = false;
+
+            foreach (Canvas canvas in GetComponentsInChildren<Canvas>(true))
+                if (canvas) canvas.enabled = false;
+
+            Destroy(gameObject, 0.2f);
         }
 
         static PotionInventory FindInventory()
