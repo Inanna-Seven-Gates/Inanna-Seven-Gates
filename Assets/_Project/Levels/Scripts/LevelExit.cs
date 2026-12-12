@@ -1,18 +1,15 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Inanna.Player;
 
 namespace Inanna.Levels
 {
-    /// <summary>
-    /// End-of-level gate. Pauses the game, shows which me Inanna gives up and loads the next scene.
-    /// The ability loss itself is not implemented yet; this only shows the message.
-    /// </summary>
+    /// <summary>Registra a entrega do me e conduz Inanna para a próxima fase.</summary>
     [RequireComponent(typeof(BoxCollider))]
     public class LevelExit : MonoBehaviour
     {
         [SerializeField, Min(1)] int gateNumber = 1;
         [SerializeField] string lostItem = "Coroa";
-        [Tooltip("Must be in Build Settings. Leave empty on the last level to show endMessage instead.")]
         [SerializeField] string nextScene = "";
         [SerializeField] string endMessage = "Fim do greybox do Capítulo 1.";
         [SerializeField, Min(0f)] float messageDuration = 2.5f;
@@ -38,8 +35,15 @@ namespace Inanna.Levels
         {
             if (_triggered || (playerMask.value & (1 << other.gameObject.layer)) == 0) return;
             _triggered = true;
+
+            PlayerProgress progress = other.GetComponentInParent<PlayerProgress>();
+            if (progress)
+                progress.LoseMeAtGate(gateNumber);
+            else if (PlayerSession.TryGetMeForGate(gateNumber, out DivineMe me))
+                PlayerSession.LoseMe(me);
+
             _message = $"{gateNumber}º Portão\nInanna entrega: {lostItem}";
-            Time.timeScale = 0f;
+            PauseState.Pause(this);
             _timer = 0f;
             _step = Step.ShowingLoss;
         }
@@ -55,9 +59,7 @@ namespace Inanna.Levels
             if (_step == Step.ShowingLoss && !string.IsNullOrEmpty(nextScene))
             {
                 _step = Step.Done;
-                // An old F5 save from the next level would teleport Inanna away from its start.
-                SaveSystem.DeleteSave();
-                Time.timeScale = 1f;
+                PauseState.Resume(this);
                 SceneManager.LoadScene(nextScene);
             }
             else if (_step == Step.ShowingLoss)
@@ -69,7 +71,7 @@ namespace Inanna.Levels
             {
                 _step = Step.Done;
                 _message = null;
-                Time.timeScale = 1f;
+                PauseState.Resume(this);
             }
         }
 
@@ -90,12 +92,12 @@ namespace Inanna.Levels
 
         void OnDisable()
         {
-            if (_triggered) Time.timeScale = 1f;
+            PauseState.Resume(this);
         }
 
         void OnDrawGizmos()
         {
-            var box = GetComponent<BoxCollider>();
+            BoxCollider box = GetComponent<BoxCollider>();
             Gizmos.color = new Color(1f, 0.85f, 0.2f, 0.35f);
             Gizmos.matrix = transform.localToWorldMatrix;
             Gizmos.DrawCube(box.center, box.size);
