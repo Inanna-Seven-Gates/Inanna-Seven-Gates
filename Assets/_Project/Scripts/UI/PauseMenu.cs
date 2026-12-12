@@ -1,7 +1,5 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Inanna.Combat;
@@ -9,31 +7,26 @@ using Inanna.Player;
 
 namespace Inanna.UI
 {
+    /// <summary>Menu de pausa (Esc). Não abre por cima de outra pausa, como o inventário ou a tela de morte.</summary>
     public class PauseMenu : MonoBehaviour
     {
-        public static bool IsPaused { get; private set; }
+        public static bool IsPaused => _instance && PauseState.IsPausedBy(_instance);
         static PauseMenu _instance;
 
         [Header("Opcionais: se vazios, são achados pelo nome")]
-        [SerializeField] GameObject pausePanel;   // "PausePanel"
-        [SerializeField] Button btnResume;        // "BtnResume"
-        [SerializeField] Button btnSave;          // "BtnSave"
-        [SerializeField] Button btnMainMenu;      // "BtnMainMenu"
-        [SerializeField] Button btnExit;          // "BtnExit"
+        [SerializeField] GameObject pausePanel;
+        [SerializeField] Button btnResume;
+        [SerializeField] Button btnMainMenu;
+        [SerializeField] Button btnExit;
         [SerializeField] string mainMenuScene = "MainMenu";
 
         Health _playerHealth;
-        PlayerInputReader _playerInput;
-        GameLoader _gameLoader;
         InputAction _pause;
 
         void Awake()
         {
             if (_instance && _instance != this) { Destroy(this); return; }
             _instance = this;
-
-            IsPaused = false;
-            Time.timeScale = 1f;
 
             AutoWire();
 
@@ -42,71 +35,61 @@ namespace Inanna.UI
                 Debug.LogError("PauseMenu: não achei o objeto 'PausePanel'.", this);
                 return;
             }
-            pausePanel.SetActive(false); // sempre começa escondido
+            pausePanel.SetActive(false);
 
             Hook(btnResume, Resume);
-            Hook(btnSave, SaveGame);
             Hook(btnMainMenu, ReturnToMainMenu);
             Hook(btnExit, QuitGame);
 
-            EnsureEventSystem();
+            UIFactory.EnsureEventSystem();
 
             _pause = new InputAction("Pause", InputActionType.Button);
             _pause.AddBinding("<Keyboard>/escape");
             _pause.AddBinding("<Gamepad>/start");
             _pause.Enable();
-
-            Debug.Log("PauseMenu pronto.", this);
         }
 
         void Start()
         {
-            _playerInput = FindFirstObjectByType<PlayerInputReader>();
-            if (_playerInput) _playerHealth = _playerInput.GetComponent<Health>();
-            _gameLoader = FindFirstObjectByType<GameLoader>();
+            var reader = FindFirstObjectByType<PlayerInputReader>();
+            if (reader) _playerHealth = reader.GetComponent<Health>();
         }
 
-        void OnEnable()  => _pause?.Enable();
+        void OnEnable() => _pause?.Enable();
         void OnDisable() => _pause?.Disable();
 
         void OnDestroy()
         {
             if (_instance != this) return;
+            PauseState.Resume(this);
             _instance = null;
             _pause?.Dispose();
-            IsPaused = false;
-            Time.timeScale = 1f;
         }
 
         void Update()
         {
-            if (_pause == null || !_pause.WasPressedThisFrame()) return;
+            if (_pause == null || !_pause.WasPressedThisFrame() || PauseState.ChangedThisFrame) return;
             if (_playerHealth && _playerHealth.IsDead) return;
-            if (IsPaused) Resume(); else Pause();
+            if (PauseState.IsPausedBy(this)) Resume();
+            else if (!PauseState.IsPaused) Pause();
         }
 
         public void Pause()
         {
-            IsPaused = true;
-            Time.timeScale = 0f;
+            if (!pausePanel) return;
             pausePanel.SetActive(true);
-            if (_playerInput) _playerInput.enabled = false;
+            PauseState.Pause(this);
         }
 
         public void Resume()
         {
-            IsPaused = false;
-            Time.timeScale = 1f;
-            pausePanel.SetActive(false);
-            if (_playerInput) _playerInput.enabled = true;
+            if (pausePanel) pausePanel.SetActive(false);
+            PauseState.Resume(this);
         }
-
-        public void SaveGame() { if (_gameLoader) _gameLoader.SaveGame(); }
 
         public void ReturnToMainMenu()
         {
-            IsPaused = false;
-            Time.timeScale = 1f;
+            PauseState.Clear();
             SceneManager.LoadScene(mainMenuScene);
         }
 
@@ -118,15 +101,13 @@ namespace Inanna.UI
 #endif
         }
 
-        // ---------- Auto-ligação ----------
         void AutoWire()
         {
             Transform root = transform.root;
             if (!pausePanel) { var t = FindDeep(root, "PausePanel"); if (t) pausePanel = t.gameObject; }
-            if (!btnResume)   btnResume   = FindButton(root, "BtnResume");
-            if (!btnSave)     btnSave     = FindButton(root, "BtnSave");
+            if (!btnResume) btnResume = FindButton(root, "BtnResume");
             if (!btnMainMenu) btnMainMenu = FindButton(root, "BtnMainMenu");
-            if (!btnExit)     btnExit     = FindButton(root, "BtnExit");
+            if (!btnExit) btnExit = FindButton(root, "BtnExit");
         }
 
         static Transform FindDeep(Transform root, string name)
@@ -147,23 +128,6 @@ namespace Inanna.UI
             if (!b) return;
             b.onClick.RemoveListener(action);
             b.onClick.AddListener(action);
-        }
-
-        static void EnsureEventSystem()
-        {
-            var es = FindFirstObjectByType<EventSystem>();
-            if (!es)
-            {
-                new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
-                return;
-            }
-            // Módulo antigo (Standalone) não funciona com o Input System novo.
-            if (!es.GetComponent<InputSystemUIInputModule>())
-            {
-                var old = es.GetComponent<BaseInputModule>();
-                if (old) Destroy(old);
-                es.gameObject.AddComponent<InputSystemUIInputModule>();
-            }
         }
     }
 }
