@@ -186,7 +186,7 @@ namespace Inanna.Combat
             _hitStopRunning = true;
             Time.timeScale = 0.05f;
             yield return new WaitForSecondsRealtime(hitStopDuration);
-            Time.timeScale = 1f;
+            Time.timeScale = Inanna.UI.PauseMenu.IsPaused ? 0f : 1f;
             _hitStopRunning = false;
         }
 
