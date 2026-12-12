@@ -4,19 +4,16 @@ using UnityEngine.SceneManagement;
 namespace Inanna.Levels
 {
     /// <summary>
-    /// Saída da fase, no portão do fim. Quando a Inanna entra no trigger, o jogo pausa, mostra qual *me*
-    /// ela entrega nesse portão e carrega a próxima fase. Sem próxima fase, só mostra o fim.
-    /// A perda em si (tirar a habilidade) ainda não existe: por enquanto é só o aviso na tela.
+    /// End-of-level gate. Pauses the game, shows which me Inanna gives up and loads the next scene.
+    /// The ability loss itself is not implemented yet; this only shows the message.
     /// </summary>
     [RequireComponent(typeof(BoxCollider))]
     public class LevelExit : MonoBehaviour
     {
         [SerializeField, Min(1)] int gateNumber = 1;
-        [Tooltip("O me que a Inanna entrega nesse portão.")]
         [SerializeField] string lostItem = "Coroa";
-        [Tooltip("Nome da cena seguinte (precisa estar no Build Settings). Vazio: fim do que existe.")]
+        [Tooltip("Must be in Build Settings. Leave empty on the last level to show endMessage instead.")]
         [SerializeField] string nextScene = "";
-        [Tooltip("Mostrado no lugar do carregamento quando não há próxima cena.")]
         [SerializeField] string endMessage = "Fim do greybox do Capítulo 1.";
         [SerializeField, Min(0f)] float messageDuration = 2.5f;
         [SerializeField] LayerMask playerMask;
@@ -47,10 +44,10 @@ namespace Inanna.Levels
             _step = Step.ShowingLoss;
         }
 
-        // Contador com tempo não escalado (o jogo fica pausado enquanto o aviso aparece).
         void Update()
         {
             if (_step == Step.Idle || _step == Step.Done) return;
+            // Unscaled: the game is paused while the message is on screen.
             _timer += Time.unscaledDeltaTime;
             if (_timer < messageDuration) return;
             _timer = 0f;
@@ -58,7 +55,7 @@ namespace Inanna.Levels
             if (_step == Step.ShowingLoss && !string.IsNullOrEmpty(nextScene))
             {
                 _step = Step.Done;
-                // Save antigo (F5) de outra visita à próxima fase teleportaria a Inanna para longe do começo.
+                // An old F5 save from the next level would teleport Inanna away from its start.
                 SaveSystem.DeleteSave();
                 Time.timeScale = 1f;
                 SceneManager.LoadScene(nextScene);

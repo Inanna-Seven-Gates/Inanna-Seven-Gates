@@ -4,16 +4,12 @@ using UnityEngine;
 namespace Inanna.Levels
 {
     /// <summary>
-    /// Faz um <see cref="DamageSwitch"/> desligar sozinho depois de um tempo (alavancas da P6: ficam ativas 15 s).
-    /// A luz opcional acende quando a alavanca liga e vai apagando até o tempo acabar.
-    /// Só cuida do tempo: quem decide o que abrir é o <see cref="SwitchLatch"/>/<see cref="SwitchGate"/>.
+    /// Turns a <see cref="DamageSwitch"/> off after a delay. The optional light fades out as time runs down.
     /// </summary>
     [RequireComponent(typeof(DamageSwitch))]
     public class SwitchTimeout : MonoBehaviour
     {
-        [Tooltip("Quanto tempo a alavanca fica ligada depois de acertada (s).")]
         [SerializeField, Min(0.1f)] float activeDuration = 15f;
-        [Tooltip("Luz que acende ao ligar e vai apagando conforme o tempo acaba (opcional).")]
         [SerializeField] Light countdownLight;
         [SerializeField, Min(0f)] float lightIntensity = 3f;
 
@@ -33,7 +29,7 @@ namespace Inanna.Levels
         void OnDisable()
         {
             _switch.StateChanged -= OnStateChanged;
-            // Corrotina interrompida: termina a ação para não deixar a alavanca ligada para sempre.
+            // Don't leave the switch on forever if the countdown is interrupted.
             if (_countdown != null)
             {
                 StopCoroutine(_countdown);
@@ -50,7 +46,7 @@ namespace Inanna.Levels
                 SetLight(0f);
                 return;
             }
-            // O validador e o save ligam pelo SetActivatedImmediate fora do Play mode: aí não tem contagem.
+            // The route validator and save system switch it on outside Play mode: no countdown there.
             if (!Application.isPlaying || !isActiveAndEnabled) return;
             if (_countdown != null) StopCoroutine(_countdown);
             _countdown = StartCoroutine(Countdown());

@@ -6,20 +6,16 @@ using UnityEngine.Events;
 namespace Inanna.Levels
 {
     /// <summary>
-    /// Portão falso da P5: quando acionado (placa de pressão ou evento), tranca as passagens de trás e persegue
-    /// a Inanna por uma sequência de pontos, a velocidade constante, até o último ponto.
-    /// O dano ao alcançar fica num <see cref="TrapZone"/> filho (gatilho), para o mesmo código de dano servir
-    /// para o abismo e para o portão. Como <see cref="ITriggerable"/>, a <see cref="PressurePlate"/> pode acioná-lo.
+    /// P5 false gate: once triggered, locks its lockables and moves along a path at constant speed.
+    /// Damage on contact comes from a child <see cref="TrapZone"/>, enabled through onStarted.
     /// </summary>
     public class GateChaser : MonoBehaviour, IActivatable, ITriggerable
     {
-        [Tooltip("Pontos do caminho, em ordem. O portão sai de onde está e passa por todos.")]
         [SerializeField] Transform[] path = Array.Empty<Transform>();
-        [Tooltip("Velocidade (m/s). A Inanna anda a 4,5 m/s; começar com 2,5 e ajustar nos testes.")]
         [SerializeField, Min(0.1f)] float speed = 2.5f;
-        [Tooltip("Espera (s) entre fechar e começar a andar, para o jogador entender o que aconteceu.")]
+        [Tooltip("Pause between locking and moving, so the player understands what happened.")]
         [SerializeField, Min(0f)] float startDelay = 1.5f;
-        [Tooltip("Componentes que implementam ILockable (ex.: RoomGate). Trancam quando a perseguição começa.")]
+        [Tooltip("ILockable components (e.g. RoomGate), locked when the chase starts.")]
         [SerializeField] MonoBehaviour[] lockables = Array.Empty<MonoBehaviour>();
         [SerializeField] UnityEvent onStarted = new UnityEvent();
         [SerializeField] UnityEvent onReachedEnd = new UnityEvent();
@@ -71,7 +67,7 @@ namespace Inanna.Levels
             if ((transform.position - target).sqrMagnitude < 0.0001f) _next++;
         }
 
-        /// <summary>Estado na hora (save, validador e volta ao checkpoint): desligado volta para o começo e destranca.</summary>
+        /// <summary>Applies the state instantly (save, route validator, checkpoint). Off = back home and unlocked.</summary>
         public void SetActivatedImmediate(bool activated)
         {
             IsActivated = activated;
@@ -82,12 +78,12 @@ namespace Inanna.Levels
 
         System.Collections.Generic.IEnumerable<ILockable> Lockables => lockables.Where(l => l).OfType<ILockable>();
 
-        [ContextMenu("Começar a perseguição (teste)")]
+        [ContextMenu("Start chase (test)")]
         void ActivateFromContextMenu()
         {
             if (!Application.isPlaying)
             {
-                Debug.LogWarning($"{name}: entre no Play mode para começar.", this);
+                Debug.LogWarning($"{name}: enter Play mode to start the chase.", this);
                 return;
             }
             Activate();
@@ -98,7 +94,7 @@ namespace Inanna.Levels
             for (int i = 0; i < lockables.Length; i++)
             {
                 if (lockables[i] == null || lockables[i] is ILockable) continue;
-                Debug.LogWarning($"{name}: {lockables[i].GetType().Name} não implementa ILockable e foi removido.", this);
+                Debug.LogWarning($"{name}: {lockables[i].GetType().Name} does not implement ILockable and was removed.", this);
                 lockables[i] = null;
             }
         }
