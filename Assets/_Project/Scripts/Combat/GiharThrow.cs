@@ -83,6 +83,7 @@ namespace Inanna.Combat
         GameObject _rangeCircle;
         Transform _fill, _edge;
         MaterialPropertyBlock _mpb;
+        PotionUser _potions;
 
         void Awake()
         {
@@ -91,6 +92,7 @@ namespace Inanna.Combat
             if (!motor) motor = GetComponent<PlayerMotor>();
             if (!loadout) loadout = GetComponent<GiharLoadout>();
             if (!melee) melee = GetComponent<PlayerMelee>();
+            _potions = GetComponent<PotionUser>();
             if (!cam) cam = Camera.main;
             if (!cameraFollow && cam) cameraFollow = cam.GetComponent<IsometricCameraFollow>();
             _mpb = new MaterialPropertyBlock();
@@ -102,7 +104,8 @@ namespace Inanna.Combat
             if (!IsAiming)
             {
                 bool meleeBusy = melee && melee.IsAttacking;
-                if (input.ThrowPressed && loadout.CanThrow && !meleeBusy) BeginAim();
+                bool drinking = _potions && _potions.IsDrinking;
+                if (input.ThrowPressed && loadout.CanThrow && !meleeBusy && !drinking) BeginAim();
                 return;
             }
 

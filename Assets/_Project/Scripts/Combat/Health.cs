@@ -74,6 +74,16 @@ namespace Inanna.Combat
             Debug.Log($"Vida atual: {Current}/{maxHealth}");
         }
 
+        /// <summary>
+        /// Muda a vida máxima (ex.: curva por portão). Com fillToMax a vida atual vai para o máximo novo.
+        /// </summary>
+        public void SetMaxHealth(float value, bool fillToMax)
+        {
+            maxHealth = Mathf.Max(1f, value);
+            Current = fillToMax ? maxHealth : Mathf.Min(Current, maxHealth);
+            Changed?.Invoke(Current, maxHealth);
+        }
+
         public void Heal(float amount)
         {
             if (IsDead) return;

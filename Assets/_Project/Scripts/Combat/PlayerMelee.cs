@@ -59,6 +59,7 @@ namespace Inanna.Combat
         readonly HashSet<IDamageable> _hitThisSwing = new();
         readonly Collider[] _buffer = new Collider[32];
         GameObject _visual;
+        PotionUser _potions;
 
         void Awake()
         {
@@ -67,12 +68,13 @@ namespace Inanna.Combat
             if (!aim) aim = GetComponent<PlayerAim>();
             if (!loadout) loadout = GetComponent<GiharLoadout>();
             if (!thrower) thrower = GetComponent<GiharThrow>();
+            _potions = GetComponent<PotionUser>();
             if (!cameraFollow && Camera.main) cameraFollow = Camera.main.GetComponent<IsometricCameraFollow>();
             BuildVisual();
         }
 
         bool CanMelee => loadout == null || loadout.CanMelee;
-        bool Blocked => thrower != null && thrower.IsAiming;
+        bool Blocked => (thrower != null && thrower.IsAiming) || (_potions != null && _potions.IsDrinking);
 
         void Update()
         {

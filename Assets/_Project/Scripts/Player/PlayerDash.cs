@@ -33,6 +33,7 @@ namespace Inanna.Player
         Vector3 _dir;
         float _t;
         float _readyAt;
+        PotionUser _potions;
 
         void Awake()
         {
@@ -40,6 +41,7 @@ namespace Inanna.Player
             if (!motor) motor = GetComponent<PlayerMotor>();
             if (!melee) melee = GetComponent<PlayerMelee>();
             if (!health) health = GetComponent<Health>();
+            _potions = GetComponent<PotionUser>();
         }
 
         void Update()
@@ -56,7 +58,8 @@ namespace Inanna.Player
                 return;
             }
 
-            if (input.DodgePressed && Time.time >= _readyAt) BeginDash();
+            bool drinking = _potions && _potions.IsDrinking;
+            if (input.DodgePressed && Time.time >= _readyAt && !drinking) BeginDash();
         }
 
         void BeginDash()

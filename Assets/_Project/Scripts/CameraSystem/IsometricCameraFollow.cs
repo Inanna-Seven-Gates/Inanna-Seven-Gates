@@ -48,7 +48,22 @@ namespace Inanna.CameraSystem
             ApplyLens();
         }
 
-        void Start() => SnapToTarget();
+        void Start()
+        {
+            if (!target) TryFindTarget();
+            else if (!aim) aim = target.GetComponent<PlayerAim>();
+            SnapToTarget();
+        }
+
+        /// <summary>Câmera em prefab não guarda referência de cena: acha a Inanna pela tag "Player".</summary>
+        bool TryFindTarget()
+        {
+            GameObject go = GameObject.FindGameObjectWithTag("Player");
+            if (!go) return false;
+            target = go.transform;
+            if (!aim) aim = go.GetComponent<PlayerAim>();
+            return true;
+        }
 
         void ApplyLens()
         {
@@ -74,7 +89,11 @@ namespace Inanna.CameraSystem
 
         void LateUpdate()
         {
-            if (!target) return;
+            if (!target)
+            {
+                if (!TryFindTarget()) return;
+                SnapToTarget();
+            }
 
             Vector3 desiredLook = Vector3.zero;
             if (useAimLookAhead && aim)
