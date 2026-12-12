@@ -10,7 +10,7 @@ namespace Inanna.Levels
         [SerializeField, Min(0.5f)] float interactRadius = 2f;
         [SerializeField] Color openedColor = new(0.25f, 0.22f, 0.2f, 1f);
         [SerializeField] Color remnantFxColor = new(0.45f, 1f, 0.8f, 1f);
-        [SerializeField] string openPrompt = "C  —  Abrir baú";
+        [SerializeField] string openPrompt = "E  —  Abrir baú";
         [SerializeField] string fullPrompt = "Restos de Água cheios";
 
         public bool Opened { get; private set; }

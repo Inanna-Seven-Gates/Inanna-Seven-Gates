@@ -4,7 +4,10 @@ using Inanna.Player;
 
 namespace Inanna.Levels
 {
-    /// <summary>Registra a entrega do me e conduz Inanna para a próxima fase.</summary>
+    /// <summary>
+    /// Conduz Inanna para a próxima fase. Com um <see cref="GateOffering"/> na fase, só deixa passar depois da
+    /// entrega do me no pedestal, quando a Inanna entra no vão do portão aberto.
+    /// </summary>
     [RequireComponent(typeof(BoxCollider))]
     public class LevelExit : MonoBehaviour
     {
@@ -14,10 +17,14 @@ namespace Inanna.Levels
         [SerializeField] string endMessage = "Fim do greybox do Capítulo 1.";
         [SerializeField, Min(0f)] float messageDuration = 2.5f;
         [SerializeField] LayerMask playerMask;
+        [Tooltip("Distância (no plano) do centro do portão em que a Inanna precisa chegar depois que ele abre.")]
+        [SerializeField, Min(0.5f)] float passDistance = 1.8f;
 
         enum Step { Idle, ShowingLoss, ShowingEnd, Done }
 
         bool _triggered;
+        bool _requiresOffering;
+        bool _passageOpen;
         Step _step = Step.Idle;
         float _timer;
         string _message;
@@ -29,20 +36,40 @@ namespace Inanna.Levels
             playerMask = LayerMask.GetMask("Player");
         }
 
-        void Awake() => GetComponent<BoxCollider>().isTrigger = true;
+        void Awake()
+        {
+            GetComponent<BoxCollider>().isTrigger = true;
+            _requiresOffering = FindObjectsByType<GateOffering>(FindObjectsSortMode.None).Length > 0;
+        }
 
-        void OnTriggerEnter(Collider other)
+        /// <summary>Chamado pelo pedestal depois da entrega: a partir daqui a Inanna pode atravessar.</summary>
+        public void OpenPassage() => _passageOpen = true;
+
+        void OnTriggerEnter(Collider other) => TryPass(other);
+
+        void OnTriggerStay(Collider other) => TryPass(other);
+
+        void TryPass(Collider other)
         {
             if (_triggered || (playerMask.value & (1 << other.gameObject.layer)) == 0) return;
+            if (_requiresOffering)
+            {
+                if (!_passageOpen) return;
+                Vector3 offset = other.transform.position - transform.position;
+                if (new Vector2(offset.x, offset.z).magnitude > passDistance) return;
+            }
             _triggered = true;
 
-            PlayerProgress progress = other.GetComponentInParent<PlayerProgress>();
-            if (progress)
-                progress.LoseMeAtGate(gateNumber);
-            else if (PlayerSession.TryGetMeForGate(gateNumber, out DivineMe me))
-                PlayerSession.LoseMe(me);
+            bool lostHere = false;
+            if (PlayerSession.TryGetMeForGate(gateNumber, out DivineMe me) && PlayerSession.HasMe(me))
+            {
+                PlayerProgress progress = other.GetComponentInParent<PlayerProgress>();
+                if (progress) progress.LoseMeAtGate(gateNumber);
+                else PlayerSession.LoseMe(me);
+                lostHere = true;
+            }
 
-            _message = $"{gateNumber}º Portão\nInanna entrega: {lostItem}";
+            _message = lostHere ? $"{gateNumber}º Portão\nInanna entrega: {lostItem}" : $"Inanna atravessa o {gateNumber}º Portão";
             PauseState.Pause(this);
             _timer = 0f;
             _step = Step.ShowingLoss;

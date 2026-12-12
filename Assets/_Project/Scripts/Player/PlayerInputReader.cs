@@ -54,7 +54,7 @@ namespace Inanna.Player
             _dodge.AddBinding("<Keyboard>/space");
             _dodge.AddBinding("<Gamepad>/buttonSouth");
             _interact = new InputAction("Interact", InputActionType.Button);
-            _interact.AddBinding("<Keyboard>/c");
+            _interact.AddBinding("<Keyboard>/e");
             _interact.AddBinding("<Gamepad>/buttonNorth");
             _inventory = new InputAction("Inventory", InputActionType.Button, "<Keyboard>/i");
             _inventory.AddBinding("<Gamepad>/start");
