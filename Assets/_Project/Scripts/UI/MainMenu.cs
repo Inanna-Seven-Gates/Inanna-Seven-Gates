@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Inanna.Player;
 
 public class MainMenu : MonoBehaviour
 {
@@ -18,12 +19,14 @@ public class MainMenu : MonoBehaviour
     public void NewGame()
     {
         SaveSystem.DeleteSave();
+        PlayerSession.Reset();
         SceneManager.LoadScene(gameScene);
     }
 
     public void Continue()
     {
         if (!SaveSystem.HasSave()) return;
+        PlayerSession.Reset();   // poções vêm do save
         SceneManager.LoadScene(SaveSystem.LoadScene());
     }
 

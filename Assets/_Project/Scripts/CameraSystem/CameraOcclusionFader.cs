@@ -27,6 +27,12 @@ namespace Inanna.CameraSystem
 
         void Update()
         {
+            if (!target)
+            {
+                GameObject go = GameObject.FindGameObjectWithTag("Player");
+                if (go) target = go.transform;
+            }
+
             if (!target || Time.time < _nextCheck) return;
             _nextCheck = Time.time + checkInterval;
 
