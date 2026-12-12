@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using Inanna.Player;
 
 namespace Inanna.CameraSystem
@@ -8,6 +9,7 @@ namespace Inanna.CameraSystem
     /// - Ângulo definido por pitch/yaw/distância.
     /// - Look-ahead: a câmera se desloca um pouco em pro mouse.
     /// - Shake() para impacto de golpes/parry.
+    /// - Scroll do mouse aproxima até <see cref="minZoom"/> da distância padrão (a padrão é o máximo).
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public class IsometricCameraFollow : MonoBehaviour
@@ -38,7 +40,14 @@ namespace Inanna.CameraSystem
         [SerializeField] float maxLookAhead = 3f;
         [SerializeField] float lookAheadSmoothTime = 0.25f;
 
+        [Header("Zoom (scroll do mouse)")]
+        [SerializeField] bool enableZoom = true;
+        [Range(0.2f, 1f)] [SerializeField] float minZoom = 0.5f;
+        [SerializeField] float zoomStep = 0.1f;
+        [SerializeField] float zoomSmoothTime = 0.12f;
+
         Camera _cam;
+        float _zoom = 1f, _zoomTarget = 1f, _zoomVelocity;
         Vector3 _focus, _focusVel, _lookAhead, _lookAheadVel;
         float _shakeAmp, _shakeTime, _shakeDur;
 
@@ -102,6 +111,7 @@ namespace Inanna.CameraSystem
                 desiredLook = Vector3.ClampMagnitude(d * lookAheadFactor, maxLookAhead);
             }
             _lookAhead = Vector3.SmoothDamp(_lookAhead, desiredLook, ref _lookAheadVel, lookAheadSmoothTime);
+            UpdateZoom();
 
             Vector3 targetFocus = target.position + Vector3.up * focusHeight + _lookAhead;
             _focus = Vector3.SmoothDamp(_focus, targetFocus, ref _focusVel, followSmoothTime);
@@ -109,10 +119,22 @@ namespace Inanna.CameraSystem
             Apply(Time.deltaTime);
         }
 
+        void UpdateZoom()
+        {
+            if (enableZoom && !PauseState.IsPaused && Mouse.current != null)
+            {
+                float scroll = Mouse.current.scroll.ReadValue().y;
+                if (Mathf.Abs(scroll) > 0.01f)
+                    _zoomTarget = Mathf.Clamp(_zoomTarget - Mathf.Sign(scroll) * zoomStep, minZoom, 1f);
+            }
+            _zoom = Mathf.SmoothDamp(_zoom, _zoomTarget, ref _zoomVelocity, zoomSmoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
+            if (_cam && _cam.orthographic && applyLens) _cam.orthographicSize = orthographicSize * _zoom;
+        }
+
         void Apply(float dt)
         {
             Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
-            Vector3 pos = _focus + rot * Vector3.back * distance;
+            Vector3 pos = _focus + rot * Vector3.back * (distance * (_cam && _cam.orthographic ? 1f : _zoom));
 
             if (_shakeTime > 0f)
             {
