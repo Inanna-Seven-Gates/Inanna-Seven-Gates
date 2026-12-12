@@ -205,6 +205,8 @@ GameObject:
   - component: {fileID: 8974707298976521782}
   - component: {fileID: 7768217569649910049}
   - component: {fileID: 5836394607555843518}
+  - component: {fileID: 1283538243815087440}
+  - component: {fileID: 5665329676496858776}
   m_Layer: 10
   m_Name: Inanna
   m_TagString: Player
@@ -390,7 +392,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f10d41aeea4aff34ca41d348cc0da51b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.Health
-  maxHealth: 75
+  maxHealth: 100
   invulnerabilityTime: 0.6
 --- !u!114 &3440927310675080487
 MonoBehaviour:
@@ -409,13 +411,27 @@ MonoBehaviour:
   aim: {fileID: 0}
   loadout: {fileID: 0}
   thrower: {fileID: 0}
+  progress: {fileID: 0}
   cameraFollow: {fileID: 0}
   targetMask:
     serializedVersion: 2
     m_Bits: 2048
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  floorHeightTolerance: 1.1
   range: 3
-  arcAngle: 120
   damage: 12
+  giharAttacksPerSecond: 1.6
+  scepterRange: 1.7
+  scepterDamage: 22
+  scepterAttacksPerSecond: 0.9
+  braceletDamageMultiplier: 1.5
+  braceletAttackSpeedMultiplier: 1.25
+  stunRadius: 4.5
+  stunDuration: 3.5
+  stunCooldown: 8
+  arcAngle: 120
   knockback: 6
   windup: 0.08
   active: 0.12
@@ -440,7 +456,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GiharLoadout
   maxGihars: 2
-  showDebugHud: 0
 --- !u!114 &5850079805330812121
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -458,11 +473,17 @@ MonoBehaviour:
   motor: {fileID: 0}
   loadout: {fileID: 0}
   melee: {fileID: 0}
+  progress: {fileID: 0}
   cameraFollow: {fileID: 0}
   cam: {fileID: 0}
   targetMask:
     serializedVersion: 2
     m_Bits: 2048
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  floorHeightTolerance: 1.1
+  flightHeight: 1.8
   throwRange: 9
   maxMarks: 3
   markClickRadius: 0.4
@@ -505,13 +526,13 @@ MonoBehaviour:
   input: {fileID: 0}
   motor: {fileID: 0}
   melee: {fileID: 0}
-  health: {fileID: 0}
   distance: 4.5
   duration: 0.18
   cooldown: 1
-  enableIFrames: 0
-  iFrameStart: 0
-  iFrameEnd: 0.18
+  enemyMask:
+    serializedVersion: 2
+    m_Bits: 2048
+  ghostTrail: {fileID: 1283538243815087440}
 --- !u!114 &2511298275114338271
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -582,12 +603,54 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Player.PlayerProgress
   health: {fileID: 0}
+  input: {fileID: 0}
+  initialMaxHealth: 100
+  maxHealthAfterCrown: 75
+  chestplateDamageMultiplier: 0.8
+  regenerationDelay: 4
+  regenerationPerSecond: 2
+  regenerationHealthLimit: 0.5
+  mantleDuration: 6
+  mantleCooldown: 18
+  mantleAmbushDamageMultiplier: 1.5
+  crownVisual: {fileID: 0}
+  necklaceVisual: {fileID: 0}
+  ringVisual: {fileID: 0}
+  breastplateVisual: {fileID: 0}
+  braceletVisual: {fileID: 0}
+  scepterVisual: {fileID: 0}
+  mantleVisual: {fileID: 0}
   gateNumber: 0
-  maxHealthByGate:
-  - 75
-  - 85
-  - 100
-  - 115
-  - 130
-  - 150
-  - 170
+
+--- !u!114 &1283538243815087440
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6829487937535084008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0905120f14154ce481bf60466fc7ea71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Player.PlayerGhostTrail
+  interval: 0.045
+  fadeDuration: 0.22
+  ghostColor: {r: 0.55, g: 0.88, b: 1, a: 0.35}
+--- !u!114 &5665329676496858776
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6829487937535084008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 865767a06c0d47c6ba38e6f700cb02bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.UI.PlayerHUD
+  input: {fileID: 0}
+  melee: {fileID: 0}
+  progress: {fileID: 0}
+  inventory: {fileID: 0}
+  thrower: {fileID: 0}
