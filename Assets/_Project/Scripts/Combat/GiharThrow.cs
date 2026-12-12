@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 using Inanna.CameraSystem;
 using Inanna.Player;
 
@@ -21,11 +22,15 @@ namespace Inanna.Combat
         [SerializeField] PlayerMotor motor;
         [SerializeField] GiharLoadout loadout;
         [SerializeField] PlayerMelee melee;
+        [SerializeField] PlayerProgress progress;
         [SerializeField] IsometricCameraFollow cameraFollow;
         [SerializeField] Camera cam;
 
         [Header("Alvos")]
         [SerializeField] LayerMask targetMask;
+        [SerializeField] LayerMask obstructionMask = (1 << 0) | (1 << 8) | (1 << 9);
+        [SerializeField] float floorHeightTolerance = 1.25f;
+        [SerializeField] float flightHeight = 1.8f;
 
         [Header("Alcance e marcação")]
         [Tooltip("Raio do círculo de alcance (GDD: 6).")]
@@ -84,6 +89,7 @@ namespace Inanna.Combat
         Transform _fill, _edge;
         MaterialPropertyBlock _mpb;
         PotionUser _potions;
+        CharacterController _controller;
 
         void Awake()
         {
@@ -92,7 +98,9 @@ namespace Inanna.Combat
             if (!motor) motor = GetComponent<PlayerMotor>();
             if (!loadout) loadout = GetComponent<GiharLoadout>();
             if (!melee) melee = GetComponent<PlayerMelee>();
+            if (!progress) progress = GetComponent<PlayerProgress>();
             _potions = GetComponent<PotionUser>();
+            _controller = GetComponent<CharacterController>();
             if (!cam) cam = Camera.main;
             if (!cameraFollow && cam) cameraFollow = cam.GetComponent<IsometricCameraFollow>();
             _mpb = new MaterialPropertyBlock();
@@ -101,11 +109,14 @@ namespace Inanna.Combat
 
         void Update()
         {
+            if (PauseState.IsPaused) return;
+
             if (!IsAiming)
             {
                 bool meleeBusy = melee && melee.IsAttacking;
                 bool drinking = _potions && _potions.IsDrinking;
-                if (input.ThrowPressed && loadout.CanThrow && !meleeBusy && !drinking) BeginAim();
+                bool usingGihar = melee == null || melee.UsingGihar;
+                if (input.ThrowPressed && usingGihar && loadout.CanThrow && !meleeBusy && !drinking) BeginAim();
                 return;
             }
 
@@ -127,6 +138,11 @@ namespace Inanna.Combat
             UpdateRangeCircle();
         }
 
+        public void CancelAim()
+        {
+            if (IsAiming) EndAim();
+        }
+
         void EndAim()
         {
             IsAiming = false;
@@ -145,50 +161,67 @@ namespace Inanna.Combat
         {
             if (!cam) return;
             Ray ray = cam.ScreenPointToRay(input.PointerPosition);
-            if (!Physics.SphereCast(ray, markClickRadius, out RaycastHit hit, 200f, targetMask, QueryTriggerInteraction.Ignore))
-                return;
+            RaycastHit[] hits = Physics.SphereCastAll(ray, markClickRadius, 200f, targetMask, QueryTriggerInteraction.Ignore);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 
-            var dmg = hit.collider.GetComponentInParent<IDamageable>();
-            if (dmg == null || dmg.IsDead) return;
-
-            // já marcado -> desmarca
-            for (int i = 0; i < _marks.Count; i++)
+            foreach (RaycastHit hit in hits)
             {
-                if (_marks[i].Dmg != dmg) continue;
-                if (_marks[i].Marker) _marks[i].Marker.Remove();
-                _marks.RemoveAt(i);
+                IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
+                if (damageable == null || damageable.IsDead || !InRange(hit.collider) || !OnPlayerFloor(hit.collider) || !HasClearLine(hit.collider))
+                    continue;
+
+                for (int i = 0; i < _marks.Count; i++)
+                {
+                    if (_marks[i].Dmg != damageable) continue;
+                    if (_marks[i].Marker) _marks[i].Marker.Remove();
+                    _marks.RemoveAt(i);
+                    return;
+                }
+
+                if (_marks.Count >= maxMarks) return;
+                _marks.Add(new Mark
+                {
+                    Col = hit.collider,
+                    Dmg = damageable,
+                    Marker = overlayMaterial ? TargetMarker.Create(hit.collider, overlayMaterial, markColor, markFadeOutTime) : null
+                });
                 return;
             }
-
-            if (_marks.Count >= maxMarks) return;
-            if (!InRange(hit.collider)) return;
-
-            Collider col = hit.collider;
-            _marks.Add(new Mark
-            {
-                Col = col,
-                Dmg = dmg,
-                Marker = overlayMaterial ? TargetMarker.Create(col, overlayMaterial, markColor, markFadeOutTime) : null
-            });
         }
 
         void UpdateMarks()
         {
             for (int i = _marks.Count - 1; i >= 0; i--)
             {
-                Mark m = _marks[i];
-                bool invalid = !m.Col || !m.Col.enabled || m.Dmg.IsDead || !InRange(m.Col);
+                Mark mark = _marks[i];
+                bool invalid = !mark.Col || !mark.Col.enabled || mark.Dmg.IsDead || !InRange(mark.Col) || !OnPlayerFloor(mark.Col);
                 if (!invalid) continue;
-                if (m.Marker) m.Marker.Remove();
+                if (mark.Marker) mark.Marker.Remove();
                 _marks.RemoveAt(i);
             }
         }
 
         bool InRange(Collider col)
         {
-            Vector3 d = col.bounds.center - transform.position;
-            d.y = 0f;
-            return d.magnitude <= throwRange;
+            Vector3 direction = col.bounds.center - transform.position;
+            direction.y = 0f;
+            return direction.magnitude <= throwRange;
+        }
+
+        bool OnPlayerFloor(Collider col)
+        {
+            Vector3 playerCenter = _controller ? _controller.bounds.center : transform.position + Vector3.up;
+            return Mathf.Abs(col.bounds.center.y - playerCenter.y) <= floorHeightTolerance;
+        }
+
+        bool HasClearLine(Collider col)
+        {
+            Vector3 origin = _controller ? _controller.bounds.center : transform.position + Vector3.up;
+            Vector3 target = col.bounds.center;
+            Vector3 direction = target - origin;
+            float distance = direction.magnitude;
+            if (distance <= 0.1f) return true;
+            return !Physics.Raycast(origin, direction / distance, distance, obstructionMask, QueryTriggerInteraction.Ignore);
         }
 
         // ---------------- Lançamento ----------------
@@ -207,8 +240,11 @@ namespace Inanna.Combat
             int count = Mathf.Min(giharsPerThrow, loadout.InHand);
             if (!loadout.TryTake(count)) return;
 
+            float damageMultiplier = melee ? melee.GiharDamageMultiplier : 1f;
+            if (progress) damageMultiplier *= progress.ConsumeMantleAmbushDamageMultiplier();
+
             Vector3 straight = transform.position + Vector3.up + aim.AimDirection * throwRange;
-            StartCoroutine(LaunchRoutine(targets, straight, count));
+            StartCoroutine(LaunchRoutine(targets, straight, count, damageMultiplier));
         }
 
         /// <summary>Caminho mais próximo: Inanna → alvo mais perto -> o mais perto dele -> ...</summary>
@@ -235,16 +271,16 @@ namespace Inanna.Combat
             return ordered;
         }
 
-        IEnumerator LaunchRoutine(List<Collider> targets, Vector3 straightPoint, int count)
+        IEnumerator LaunchRoutine(List<Collider> targets, Vector3 straightPoint, int count, float damageMultiplier)
         {
             for (int i = 0; i < count; i++)
             {
-                SpawnGihar(targets, straightPoint);
+                SpawnGihar(targets, straightPoint, damageMultiplier);
                 if (i < count - 1) yield return new WaitForSeconds(secondGiharDelay);
             }
         }
 
-        void SpawnGihar(List<Collider> targets, Vector3 straightPoint)
+        void SpawnGihar(List<Collider> targets, Vector3 straightPoint, float damageMultiplier)
         {
             var root = new GameObject("GiharProjectile");
 
@@ -268,7 +304,7 @@ namespace Inanna.Combat
             {
                 Speed = speed,
                 HitRadius = hitRadius,
-                BaseDamage = baseDamage,
+                BaseDamage = baseDamage * damageMultiplier,
                 DamageFalloffPerHit = damageFalloffPerHit,
                 MinDamage = minDamage,
                 Knockback = knockback,
@@ -276,7 +312,11 @@ namespace Inanna.Combat
                 MaxFlightTime = maxFlightTime,
                 CatchDistance = catchDistance,
                 SpinSpeed = spinSpeed,
-                TargetMask = targetMask
+                TargetMask = targetMask,
+                ObstacleMask = obstructionMask,
+                FloorHeightTolerance = floorHeightTolerance,
+                FlightHeight = flightHeight,
+                NavigationAreaMask = NavMesh.AllAreas
             };
 
             var proj = root.AddComponent<GiharProjectile>();
@@ -293,6 +333,7 @@ namespace Inanna.Combat
 
             _rangeCircle = new GameObject("ThrowRangeCircle");
             _rangeCircle.transform.SetParent(transform, false);
+            PlayerOverlayVisual.Mark(_rangeCircle);
 
             _fill = MakeLayer("Fill", OverlayMeshes.Disc(), rangeFillColor);
             _edge = MakeLayer("Edge", OverlayMeshes.Ring(0.97f), rangeEdgeColor);

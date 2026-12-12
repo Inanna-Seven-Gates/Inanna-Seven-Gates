@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Inanna.Combat
 {
@@ -17,63 +18,66 @@ namespace Inanna.Combat
         public float CatchDistance;
         public float SpinSpeed;
         public LayerMask TargetMask;
+        public LayerMask ObstacleMask;
+        public float FloorHeightTolerance;
+        public float FlightHeight;
+        public int NavigationAreaMask;
     }
 
-    /// <summary>
-    /// Um gihar em voo. Vai até cada alvo pela menor distância, volta até a
-    /// Inanna e avisa que retornou. Causa dano em tudo que atravessa.
-    /// Dano: BaseDamage, diminuindo FalloffPerHit a cada inimigo atingido, até MinDamage.
-    /// </summary>
     public class GiharProjectile : MonoBehaviour
     {
         enum Phase { Outbound, Return, Done }
 
         struct Waypoint
         {
-            public bool HasCollider;
-            public Collider Col;
-            public IDamageable Dmg;
+            public Collider Collider;
+            public IDamageable Damageable;
             public Vector3 Point;
         }
 
         Transform _owner;
         Transform _visual;
-        GiharFlightSettings _s;
+        GiharFlightSettings _settings;
         readonly List<Waypoint> _waypoints = new();
+        readonly List<Vector3> _route = new();
+        readonly HashSet<IDamageable> _hitOut = new();
+        readonly HashSet<IDamageable> _hitBack = new();
+        readonly Collider[] _buffer = new Collider[32];
         int _index;
+        int _routeIndex;
         Phase _phase;
         float _flightTime;
+        float _flightY;
+        float _nextRouteRefresh;
         int _hitCount;
+        Vector3 _routeDestination;
+        bool _routeReady;
+        bool _directPathBlockedAtBuild;
         Action<GiharProjectile> _onReturned;
         Action _onHit;
 
-        readonly HashSet<IDamageable> _hitOut = new();
-        readonly HashSet<IDamageable> _hitBack = new();
-        readonly Collider[] _buf = new Collider[32];
-
-        public void Launch(Transform owner, Transform visual, Vector3 startPos, List<Collider> targets,
-                            Vector3 straightPoint, GiharFlightSettings settings,
-                            Action<GiharProjectile> onReturned, Action onHit)
+        public void Launch(Transform owner, Transform visual, Vector3 startPosition, List<Collider> targets,
+            Vector3 straightPoint, GiharFlightSettings settings, Action<GiharProjectile> onReturned, Action onHit)
         {
             _owner = owner;
             _visual = visual;
-            _s = settings;
+            _settings = settings;
             _onReturned = onReturned;
             _onHit = onHit;
-            transform.position = startPos;
+            transform.position = startPosition;
 
-            if (targets != null && targets.Count > 0)
+            if (targets != null)
             {
-                foreach (var c in targets)
+                foreach (Collider collider in targets)
                 {
-                    if (!c) continue;
-                    var d = c.GetComponentInParent<IDamageable>();
-                    if (d == null) continue;
-                    _waypoints.Add(new Waypoint { HasCollider = true, Col = c, Dmg = d });
+                    if (!collider) continue;
+                    IDamageable damageable = collider.GetComponentInParent<IDamageable>();
+                    if (damageable == null) continue;
+                    _waypoints.Add(new Waypoint { Collider = collider, Damageable = damageable });
                 }
             }
             if (_waypoints.Count == 0)
-                _waypoints.Add(new Waypoint { HasCollider = false, Point = straightPoint });
+                _waypoints.Add(new Waypoint { Point = straightPoint });
 
             _phase = Phase.Outbound;
         }
@@ -81,87 +85,212 @@ namespace Inanna.Combat
         void Update()
         {
             if (_phase == Phase.Done) return;
-            if (!_owner) { Destroy(gameObject); return; }
+            if (!_owner)
+            {
+                Destroy(gameObject);
+                return;
+            }
 
             _flightTime += Time.deltaTime;
-            if (_visual) _visual.Rotate(Vector3.up, _s.SpinSpeed * Time.deltaTime, Space.Self);
+            if (_visual) _visual.Rotate(Vector3.up, _settings.SpinSpeed * Time.deltaTime, Space.Self);
 
             if (_phase == Phase.Outbound)
-            {
-                if (_flightTime > _s.MaxFlightTime || !TryGetDestination(out Vector3 dest))
-                {
-                    _phase = Phase.Return;
-                }
-                else
-                {
-                    MoveToward(dest);
-                    if ((dest - transform.position).sqrMagnitude < 0.09f) _index++;
-                }
-            }
-
-            if (_phase == Phase.Return)
-            {
-                Vector3 home = _owner.position + Vector3.up;
-                MoveToward(home);
-                if ((home - transform.position).magnitude <= _s.CatchDistance)
-                {
-                    Finish();
-                    return;
-                }
-            }
+                UpdateOutbound();
+            else
+                UpdateReturn();
 
             HitCheck();
         }
 
-        bool TryGetDestination(out Vector3 dest)
+        void UpdateOutbound()
+        {
+            if (_flightTime > _settings.MaxFlightTime)
+            {
+                _phase = Phase.Return;
+                _routeReady = false;
+                return;
+            }
+
+            while (TryGetDestination(out Vector3 destination))
+            {
+                bool blockageChanged = _routeReady && IsDirectPathBlocked(destination) != _directPathBlockedAtBuild;
+                bool routeRefreshDue = Time.time >= _nextRouteRefresh;
+                if (!_routeReady || (destination - _routeDestination).sqrMagnitude > 0.25f || blockageChanged || routeRefreshDue)
+                {
+                    if (!BuildRoute(destination))
+                    {
+                        _index++;
+                        _routeReady = false;
+                        continue;
+                    }
+                }
+
+                if (MoveAlongRoute())
+                {
+                    _index++;
+                    _routeReady = false;
+                    continue;
+                }
+                return;
+            }
+
+            _phase = Phase.Return;
+            _routeReady = false;
+        }
+
+        bool TryGetDestination(out Vector3 destination)
         {
             while (_index < _waypoints.Count)
             {
-                Waypoint w = _waypoints[_index];
-                if (w.HasCollider)
+                Waypoint waypoint = _waypoints[_index];
+                if (waypoint.Collider)
                 {
-                    if (!w.Col || !w.Col.enabled || w.Dmg.IsDead) { _index++; continue; }
-                    dest = w.Col.bounds.center;
+                    if (!waypoint.Collider.enabled || waypoint.Damageable.IsDead ||
+                        Mathf.Abs(waypoint.Collider.bounds.center.y - _owner.position.y) > _settings.FloorHeightTolerance)
+                    {
+                        _index++;
+                        continue;
+                    }
+                    destination = waypoint.Collider.bounds.center;
                     return true;
                 }
-                dest = w.Point;
+
+                destination = waypoint.Point;
                 return true;
             }
-            dest = default;
+
+            destination = default;
             return false;
         }
 
-        void MoveToward(Vector3 dest)
+        void UpdateReturn()
         {
-            Vector3 d = dest - transform.position;
-            float step = _s.Speed * Time.deltaTime;
-            if (d.magnitude <= step) transform.position = dest;
-            else transform.position += d.normalized * step;
+            Vector3 home = _owner.position + Vector3.up;
+            if (!_routeReady || (home - _routeDestination).sqrMagnitude > 0.25f)
+            {
+                if (!BuildRoute(home))
+                {
+                    Vector3 direction = home - transform.position;
+                    if (direction.sqrMagnitude > 0.01f && !Physics.SphereCast(transform.position, _settings.HitRadius * 0.35f,
+                        direction.normalized, out _, direction.magnitude, _settings.ObstacleMask, QueryTriggerInteraction.Ignore))
+                    {
+                        _route.Clear();
+                        _route.Add(home);
+                        _routeIndex = 0;
+                        _routeDestination = home;
+                        _routeReady = true;
+                    }
+                    else return;
+                }
+            }
+
+            if (MoveAlongRoute() && Vector3.Distance(transform.position, home) <= _settings.CatchDistance)
+                Finish();
+        }
+
+        bool BuildRoute(Vector3 destination)
+        {
+            _directPathBlockedAtBuild = IsDirectPathBlocked(destination);
+            _nextRouteRefresh = Time.time + 0.3f;
+            Vector3 source = new Vector3(transform.position.x, _owner.position.y, transform.position.z);
+            Vector3 target = new Vector3(destination.x, _owner.position.y, destination.z);
+            if (!NavMesh.SamplePosition(source, out NavMeshHit sourceHit, 3f, _settings.NavigationAreaMask) ||
+                !NavMesh.SamplePosition(target, out NavMeshHit targetHit, 4f, _settings.NavigationAreaMask))
+                return BuildDirectRoute(destination);
+
+            if (Mathf.Abs(sourceHit.position.y - targetHit.position.y) > _settings.FloorHeightTolerance)
+                return false;
+
+            var path = new NavMeshPath();
+            if (!NavMesh.CalculatePath(sourceHit.position, targetHit.position, _settings.NavigationAreaMask, path) ||
+                path.status != NavMeshPathStatus.PathComplete || path.corners.Length == 0)
+                return BuildDirectRoute(destination);
+
+            _route.Clear();
+            _flightY = sourceHit.position.y + _settings.FlightHeight;
+            for (int i = 0; i < path.corners.Length; i++)
+                _route.Add(new Vector3(path.corners[i].x, _flightY, path.corners[i].z));
+            _route[_route.Count - 1] = new Vector3(destination.x, _flightY, destination.z);
+            _routeIndex = 0;
+            _routeDestination = destination;
+            _routeReady = true;
+            SkipReachedCorners();
+            return true;
+        }
+
+        bool IsDirectPathBlocked(Vector3 destination)
+        {
+            Vector3 direction = destination - transform.position;
+            float distance = direction.magnitude;
+            return distance > 0.05f && Physics.SphereCast(transform.position, _settings.HitRadius * 0.35f,
+                direction / distance, out _, distance, _settings.ObstacleMask, QueryTriggerInteraction.Ignore);
+        }
+
+        bool BuildDirectRoute(Vector3 destination)
+        {
+            if (IsDirectPathBlocked(destination)) return false;
+
+            _route.Clear();
+            _route.Add(new Vector3(destination.x, transform.position.y, destination.z));
+            _routeIndex = 0;
+            _routeDestination = destination;
+            _routeReady = true;
+            return true;
+        }
+
+        bool MoveAlongRoute()
+        {
+            SkipReachedCorners();
+            if (_routeIndex >= _route.Count) return true;
+
+            Vector3 destination = _route[_routeIndex];
+            Vector3 delta = destination - transform.position;
+            float step = _settings.Speed * Time.deltaTime;
+            if (delta.magnitude <= step)
+                transform.position = destination;
+            else
+                transform.position += delta.normalized * step;
+
+            if (delta.sqrMagnitude > 0.001f)
+                transform.rotation = Quaternion.LookRotation(delta.normalized, Vector3.up);
+
+            SkipReachedCorners();
+            return _routeIndex >= _route.Count;
+        }
+
+        void SkipReachedCorners()
+        {
+            while (_routeIndex < _route.Count &&
+                   (new Vector2(_route[_routeIndex].x - transform.position.x, _route[_routeIndex].z - transform.position.z)).sqrMagnitude < 0.04f)
+                _routeIndex++;
         }
 
         void HitCheck()
         {
-            if (_phase == Phase.Return && !_s.HitOnReturn) return;
-            var set = _phase == Phase.Outbound ? _hitOut : _hitBack;
+            if (_phase == Phase.Return && !_settings.HitOnReturn) return;
+            HashSet<IDamageable> hitSet = _phase == Phase.Outbound ? _hitOut : _hitBack;
+            int count = Physics.OverlapSphereNonAlloc(transform.position, _settings.HitRadius, _buffer,
+                _settings.TargetMask, QueryTriggerInteraction.Ignore);
 
-            int n = Physics.OverlapSphereNonAlloc(transform.position, _s.HitRadius, _buf,
-                                                    _s.TargetMask, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < n; i++)
+            for (int i = 0; i < count; i++)
             {
-                Collider col = _buf[i];
-                var dmg = col.GetComponentInParent<IDamageable>();
-                if (dmg == null || dmg.IsDead || set.Contains(dmg)) continue;
+                Collider collider = _buffer[i];
+                if (Mathf.Abs(collider.bounds.center.y - _owner.position.y) > _settings.FloorHeightTolerance) continue;
+                Vector3 targetPoint = collider.bounds.center;
+                Vector3 sight = targetPoint - transform.position;
+                float sightDistance = sight.magnitude;
+                if (sightDistance > 0.1f && Physics.Raycast(transform.position, sight / sightDistance, sightDistance,
+                    _settings.ObstacleMask, QueryTriggerInteraction.Ignore)) continue;
+                IDamageable damageable = collider.GetComponentInParent<IDamageable>();
+                if (damageable == null || damageable.IsDead || hitSet.Contains(damageable)) continue;
 
-                set.Add(dmg);
-
-                float amount = Mathf.Max(_s.MinDamage, _s.BaseDamage - _s.DamageFalloffPerHit * _hitCount);
+                hitSet.Add(damageable);
+                float amount = Mathf.Max(_settings.MinDamage, _settings.BaseDamage - _settings.DamageFalloffPerHit * _hitCount);
                 _hitCount++;
-
-                Vector3 dir = col.bounds.center - transform.position;
-                dir.y = 0f;
-                dir = dir.sqrMagnitude > 0.0001f ? dir.normalized : _owner.forward;
-
-                dmg.TakeDamage(new DamageInfo(amount, transform.position, dir, _s.Knockback, _owner.gameObject));
+                Vector3 direction = collider.bounds.center - transform.position;
+                direction.y = 0f;
+                direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : _owner.forward;
+                damageable.TakeDamage(new DamageInfo(amount, transform.position, direction, _settings.Knockback, _owner.gameObject));
                 _onHit?.Invoke();
             }
         }
@@ -175,7 +304,6 @@ namespace Inanna.Combat
 
         void OnDestroy()
         {
-            // Se for destruído sem ter voltado, não deixa o jogador sem gihar.
             if (_phase != Phase.Done && _onReturned != null && _owner)
             {
                 _phase = Phase.Done;
