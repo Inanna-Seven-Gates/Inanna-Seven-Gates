@@ -1,4 +1,5 @@
 using UnityEngine;
+using Inanna.Combat;
 
 namespace Inanna.Player
 {
@@ -40,7 +41,22 @@ namespace Inanna.Player
         public Vector3 MoveDirection { get; private set; }
         public bool IsDashing => _dashActive;
 
+        public void ApplySlow(float multiplier, float duration)
+        {
+            _slowMultiplier = Mathf.Clamp01(multiplier);
+            _slowUntil = Mathf.Max(_slowUntil, Time.time + duration);
+        }
+
+        public void ApplyKnockback(Vector3 direction, float speed, float duration = 0.16f)
+        {
+            direction.y = 0f;
+            if (direction.sqrMagnitude < 0.001f) return;
+            _externalVelocity = direction.normalized * speed;
+            _externalVelocityUntil = Time.time + duration;
+        }
+
         CharacterController _cc;
+        Health _health;
         Vector3 _horizontalVel;
         float _verticalVel;
         float _faceAimUntil;
@@ -48,13 +64,33 @@ namespace Inanna.Player
         bool _hasFacingOverride;
         Vector3 _dashVel;
         bool _dashActive;
+        float _slowMultiplier = 1f;
+        float _slowUntil;
+        Vector3 _externalVelocity;
+        float _externalVelocityUntil;
 
         void Awake()
         {
             _cc = GetComponent<CharacterController>();
+            _health = GetComponent<Health>();
             if (!input) input = GetComponent<PlayerInputReader>();
             if (!aim) aim = GetComponent<PlayerAim>();
             if (!cam) cam = Camera.main;
+        }
+
+        void OnEnable()
+        {
+            if (_health) _health.Damaged += OnDamaged;
+        }
+
+        void OnDisable()
+        {
+            if (_health) _health.Damaged -= OnDamaged;
+        }
+
+        void OnDamaged(DamageInfo info)
+        {
+            if (info.Knockback > 0f) ApplyKnockback(info.Direction, info.Knockback);
         }
 
         /// <summary>Força a Inanna a olhar para 'dir' apenas neste frame.</summary>
@@ -99,6 +135,7 @@ namespace Inanna.Player
 
         void HandleMovement()
         {
+            if (Time.time >= _slowUntil) _slowMultiplier = 1f;
             if (_cc.isGrounded && _verticalVel < 0f) _verticalVel = -2f;
             else _verticalVel += gravity * Time.deltaTime;
 
@@ -120,10 +157,19 @@ namespace Inanna.Player
             if (dir.sqrMagnitude > 1f) dir.Normalize();
             MoveDirection = dir;
 
-            Vector3 targetVel = dir * (moveSpeed * SpeedMultiplier);
+            Vector3 targetVel = dir * (moveSpeed * SpeedMultiplier * _slowMultiplier);
             _horizontalVel = Vector3.MoveTowards(_horizontalVel, targetVel, acceleration * Time.deltaTime);
 
             _cc.Move((_horizontalVel + Vector3.up * _verticalVel) * Time.deltaTime);
+            if (Time.time < _externalVelocityUntil)
+            {
+                _cc.Move(_externalVelocity * Time.deltaTime);
+                _externalVelocity = Vector3.MoveTowards(_externalVelocity, Vector3.zero, 24f * Time.deltaTime);
+            }
+            else
+            {
+                _externalVelocity = Vector3.zero;
+            }
         }
 
         void HandleRotation()
