@@ -32,7 +32,13 @@ namespace Inanna.Levels
             playerMask = LayerMask.GetMask("Player");
         }
 
-        void Awake() => GetComponent<Collider>().isTrigger = true;
+        void Awake()
+        {
+            GetComponent<Collider>().isTrigger = true;
+            // Personagens andam entre andares: só o cenário entra no corte.
+            hiddenWhileInside = Array.FindAll(hiddenWhileInside, r => r && !r.GetComponentInParent<UnityEngine.AI.NavMeshAgent>()
+                && !r.GetComponentInParent<Inanna.Combat.Health>());
+        }
 
         void OnTriggerEnter(Collider other) => Track(other);
 
