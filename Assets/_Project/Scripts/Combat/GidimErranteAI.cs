@@ -92,10 +92,13 @@ namespace Inanna.Combat
                 agent.updateRotation = false;
             }
 
+            if (player == null)
+                TryFindPlayer();
+
             if (player != null)
                 playerHealth = FindHealth(player);
             else
-                Debug.LogWarning("Gidim: Player não configurado!", this);
+                Debug.LogWarning("Gidim: Player (tag Player) não encontrado! Vai tentar de novo no Update.", this);
 
             spawnPosition = transform.position;
             loseInterestRange = Mathf.Max(loseInterestRange, detectionRange);
@@ -109,8 +112,23 @@ namespace Inanna.Combat
                 health.Died -= Die;
         }
 
+        /// <summary>Prefab não guarda referência de cena: acha a Inanna pela tag "Player".</summary>
+        private void TryFindPlayer()
+        {
+            GameObject go = GameObject.FindGameObjectWithTag("Player");
+            if (go != null)
+                player = go.transform;
+        }
+
         private void Update()
         {
+            if (!IsDead && player == null)
+            {
+                TryFindPlayer();
+                if (player != null)
+                    playerHealth = FindHealth(player);
+            }
+
             if (IsDead || player == null || agent == null || !agent.isOnNavMesh)
                 return;
 
