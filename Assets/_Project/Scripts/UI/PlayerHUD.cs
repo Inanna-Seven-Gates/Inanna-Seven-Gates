@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -34,6 +35,7 @@ namespace Inanna.UI
         const float TrailDelay = 0.35f;
         const float TrailSpeed = 0.7f;
 
+        static readonly string[] MeShortNames = { "Coroa", "Colar", "Anel", "Peitoral", "Bracelete", "Cetro", "Manto" };
         static readonly string[] MeNames = { "Coroa", "Colar", "Anel", "Peitoral de Lápis-Lazúli", "Bracelete", "Cetro de Medição", "Manto" };
         static readonly string[] MeDescriptions =
         {
@@ -75,10 +77,31 @@ namespace Inanna.UI
         float _trailTimer;
         Slot _weaponSlot, _potionSlot, _mantleSlot, _actionSlot;
 
+        class InventorySlot
+        {
+            public RectTransform Rect;
+            public Image Disc;
+            public Image Frame;
+            public TextMeshProUGUI Label;
+            public TextMeshProUGUI Tag;
+            public string Title;
+            public string Description;
+            public bool IsPotion;
+            public DivineMe Me;
+            public int Gate;
+            public PotionType Potion;
+        }
+
+        const float InventorySlotSize = 136f;
+
         GameObject _inventoryPanel;
-        TextMeshProUGUI _flaskCount, _remnantCount;
-        readonly TextMeshProUGUI[] _meStatuses = new TextMeshProUGUI[7];
-        readonly Image[] _meRows = new Image[7];
+        readonly List<InventorySlot> _inventorySlots = new();
+        int _selectedSlot;
+        RectTransform _cursor;
+        Image _cursorImage;
+        TextMeshProUGUI _descriptionTitle, _descriptionStatus, _descriptionBody, _descriptionExtra;
+        bool _stickHeld;
+        Vector2 _lastMouse;
 
         public bool InventoryOpen { get; private set; }
 
@@ -138,6 +161,7 @@ namespace Inanna.UI
             if (InventoryOpen)
             {
                 if (dead || escape || (input && input.InventoryPressed)) SetInventory(false);
+                else NavigateInventory();
                 return;
             }
             if (!dead && input && input.InventoryPressed && !PauseState.IsPaused && !PauseState.ChangedThisFrame)
@@ -151,7 +175,9 @@ namespace Inanna.UI
             if (open)
             {
                 if (thrower) thrower.CancelAim();
+                if (Mouse.current != null) _lastMouse = Mouse.current.position.ReadValue();
                 UpdateInventory();
+                if (_cursor) _cursor.anchoredPosition = _inventorySlots[_selectedSlot].Rect.anchoredPosition;
                 PauseState.Pause(this);
             }
             else PauseState.Resume(this);
@@ -304,87 +330,265 @@ namespace Inanna.UI
         {
             RectTransform root = UIFactory.Stretch("InventoryPanel", parent);
             _inventoryPanel = root.gameObject;
-            UIFactory.Image(root, new Color(0.015f, 0.02f, 0.035f, 0.84f));
+            UIFactory.Image(root, new Color(0.01f, 0.012f, 0.02f, 0.93f));
+            RectTransform content = UIFactory.Rect("Inventory", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(1760f, 920f));
 
-            RectTransform panel = UIFactory.Rect("Inventory", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(1160f, 760f));
-            UIFactory.Image(panel, new Color(0.055f, 0.065f, 0.09f, 0.98f));
-            Outline border = panel.gameObject.AddComponent<Outline>();
-            border.effectColor = new Color(0.5f, 0.43f, 0.32f, 1f);
-            border.effectDistance = new Vector2(2f, -2f);
+            Color line = new(UIFactory.Gold.r, UIFactory.Gold.g, UIFactory.Gold.b, 0.55f);
+            UIFactory.Text(UIFactory.Rect("Title", content, Center, Center, new Vector2(0f, 400f), new Vector2(600f, 60f)),
+                "INVENTÁRIO", 44f, UIFactory.Gold, TextAlignmentOptions.Center, FontStyles.Bold);
+            UIFactory.Image(UIFactory.Rect("TitleLineL", content, Center, Center, new Vector2(-480f, 400f), new Vector2(560f, 2f)), line);
+            UIFactory.Image(UIFactory.Rect("TitleLineR", content, Center, Center, new Vector2(480f, 400f), new Vector2(560f, 2f)), line);
+            Diamond(content, new Vector2(-200f, 400f), 12f, UIFactory.Gold);
+            Diamond(content, new Vector2(200f, 400f), 12f, UIFactory.Gold);
 
-            UIFactory.Text(UIFactory.Rect("Title", panel, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -24f), new Vector2(1000f, 48f)), "INANNA  /  INVENTÁRIO", 34f, UIFactory.Gold,
-                TextAlignmentOptions.Center, FontStyles.Bold);
-            UIFactory.Text(UIFactory.Rect("Subtitle", panel, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -72f), new Vector2(1000f, 28f)), "INSÍGNIAS DIVINAS E VESTÍGIOS DE VIDA", 16f,
-                UIFactory.MutedText);
-
-            UIFactory.Text(UIFactory.Rect("MesTitle", panel, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(36f, -116f), new Vector2(520f, 30f)), "OS SETE ME'S", 20f, UIFactory.Gold,
-                TextAlignmentOptions.Left, FontStyles.Bold);
-            for (int i = 0; i < MeNames.Length; i++)
+            SectionHeader(content, "ME'S DIVINOS", new Vector2(-560f, 300f));
+            for (int i = 0; i < MeValues.Length; i++)
             {
-                RectTransform row = UIFactory.Rect("Me_" + i, panel, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                    new Vector2(36f, -154f - i * 76f), new Vector2(540f, 68f));
-                _meRows[i] = UIFactory.Image(row, new Color(0.09f, 0.105f, 0.14f, 0.92f));
-                UIFactory.Text(UIFactory.Rect("Name", row, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                    new Vector2(14f, -6f), new Vector2(380f, 26f)), MeNames[i], 18f, Color.white,
-                    TextAlignmentOptions.Left, FontStyles.Bold);
-                UIFactory.Text(UIFactory.Rect("Description", row, new Vector2(0f, 0f), new Vector2(0f, 0f),
-                    new Vector2(14f, 4f), new Vector2(512f, 34f)), MeDescriptions[i], 13f, UIFactory.MutedText,
-                    TextAlignmentOptions.BottomLeft);
-                _meStatuses[i] = UIFactory.Text(UIFactory.Rect("Status", row, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                    new Vector2(-12f, -6f), new Vector2(140f, 26f)), "", 14f, UIFactory.Gold,
-                    TextAlignmentOptions.Right, FontStyles.Bold);
+                bool firstRow = i < 4;
+                float x = firstRow ? -560f + (i - 1.5f) * 175f : -560f + (i - 5f) * 175f;
+                float y = firstRow ? 150f : -70f;
+                InventorySlot slot = BuildInventorySlot(content, "Me_" + i, new Vector2(x, y), MeShortNames[i]);
+                slot.Title = MeNames[i];
+                slot.Description = MeDescriptions[i];
+                slot.Me = MeValues[i];
+                slot.Gate = i + 1;
             }
 
-            UIFactory.Text(UIFactory.Rect("ItemsTitle", panel, new Vector2(0.5f, 1f), new Vector2(0f, 1f),
-                new Vector2(24f, -116f), new Vector2(520f, 30f)), "CONSUMÍVEIS", 20f, UIFactory.Gold,
-                TextAlignmentOptions.Left, FontStyles.Bold);
-            _flaskCount = BuildItemCard(panel, "Flask", "Água da Vida Enfraquecida",
-                "Vestígios dispersos reunidos em um frasco improvisado. Ainda carregam memória suficiente da vida para manter de pé quem ousa caminhar por Arali.",
-                -154f);
-            _remnantCount = BuildItemCard(panel, "Remnant", "Restos de Água da Vida",
-                "Gotas turvas recolhidas entre o pó e o barro de Arali. Ainda são capazes de adiar o fim por mais um instante.",
-                -394f);
+            Divider(content, -140f, line);
 
-            UIFactory.Text(UIFactory.Rect("CloseHint", panel, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 16f), new Vector2(500f, 28f)), "I  /  FECHAR INVENTÁRIO", 15f, UIFactory.MutedText,
+            SectionHeader(content, "POÇÕES", new Vector2(40f, 300f));
+            InventorySlot flask = BuildInventorySlot(content, "Flask", new Vector2(40f, 150f), "Água da Vida");
+            flask.Title = "Água da Vida Enfraquecida";
+            flask.Description = "Vestígios dispersos reunidos em um frasco improvisado. Ainda carregam memória suficiente da vida para manter de pé quem ousa caminhar por Arali.";
+            flask.IsPotion = true;
+            flask.Potion = PotionType.Flask;
+            InventorySlot remnant = BuildInventorySlot(content, "Remnant", new Vector2(40f, -70f), "Restos de Água");
+            remnant.Title = "Restos de Água da Vida";
+            remnant.Description = "Gotas turvas recolhidas entre o pó e o barro de Arali. Ainda são capazes de adiar o fim por mais um instante.";
+            remnant.IsPotion = true;
+            remnant.Potion = PotionType.Remnant;
+
+            Divider(content, 220f, line);
+
+            RectTransform description = UIFactory.Rect("Description", content, Center, new Vector2(0.5f, 1f),
+                new Vector2(560f, 320f), new Vector2(560f, 620f));
+            _descriptionTitle = UIFactory.Text(UIFactory.Rect("Name", description, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                Vector2.zero, new Vector2(560f, 90f)), "", 34f, UIFactory.Gold, TextAlignmentOptions.Bottom, FontStyles.Bold);
+            UIFactory.Image(UIFactory.Rect("Line", description, new Vector2(0.5f, 1f), Center, new Vector2(0f, -108f), new Vector2(420f, 2f)), line);
+            Diamond(description, new Vector2(0f, -108f), 10f, UIFactory.Gold, new Vector2(0.5f, 1f));
+            _descriptionStatus = UIFactory.Text(UIFactory.Rect("Status", description, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -126f), new Vector2(560f, 32f)), "", 19f, UIFactory.MutedText, TextAlignmentOptions.Center, FontStyles.Bold);
+            _descriptionBody = UIFactory.Text(UIFactory.Rect("Body", description, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -180f), new Vector2(520f, 300f)), "", 22f, new Color(0.88f, 0.88f, 0.9f, 1f), TextAlignmentOptions.Top);
+            _descriptionBody.lineSpacing = 12f;
+            _descriptionExtra = UIFactory.Text(UIFactory.Rect("Extra", description, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -500f), new Vector2(520f, 60f)), "", 18f, UIFactory.Gold, TextAlignmentOptions.Center, FontStyles.Italic);
+
+            UIFactory.Image(UIFactory.Rect("FooterLine", content, Center, Center, new Vector2(0f, -350f), new Vector2(1600f, 2f)), line);
+            UIFactory.Text(UIFactory.Rect("Footer", content, Center, Center, new Vector2(0f, -392f), new Vector2(1600f, 34f)),
+                "Setas / WASD   Navegar          Enter   Definir poção ativa          I / Esc   Fechar", 18f, UIFactory.MutedText,
                 TextAlignmentOptions.Center, FontStyles.Bold);
+
+            _cursor = UIFactory.Rect("Cursor", content, Center, Center, Vector2.zero, Vector2.one * (InventorySlotSize + 26f));
+            _cursorImage = UIFactory.Image(_cursor, UIFactory.Gold, UIFactory.Ring(0.05f));
+            _cursor.SetAsLastSibling();
 
             _inventoryPanel.SetActive(false);
         }
 
-        TextMeshProUGUI BuildItemCard(RectTransform panel, string objectName, string title, string description, float top)
+        static readonly Vector2 Center = new(0.5f, 0.5f);
+
+        static void SectionHeader(RectTransform parent, string text, Vector2 position)
         {
-            RectTransform card = UIFactory.Rect(objectName, panel, new Vector2(0.5f, 1f), new Vector2(0f, 1f),
-                new Vector2(24f, top), new Vector2(530f, 220f));
-            UIFactory.Image(card, new Color(0.09f, 0.105f, 0.14f, 0.92f));
-            UIFactory.Text(UIFactory.Rect("ItemTitle", card, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(18f, -14f), new Vector2(490f, 32f)), title, 22f, Color.white,
-                TextAlignmentOptions.Left, FontStyles.Bold);
-            TextMeshProUGUI count = UIFactory.Text(UIFactory.Rect("Count", card, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(-18f, -52f), new Vector2(220f, 28f)), "", 18f, UIFactory.Gold,
-                TextAlignmentOptions.Right, FontStyles.Bold);
-            UIFactory.Text(UIFactory.Rect("Description", card, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(18f, -88f), new Vector2(494f, 120f)), description, 16f, UIFactory.MutedText,
-                TextAlignmentOptions.TopLeft);
-            return count;
+            UIFactory.Text(UIFactory.Rect("Header_" + text, parent, Center, Center, position, new Vector2(400f, 36f)),
+                text, 22f, UIFactory.Gold, TextAlignmentOptions.Center, FontStyles.Bold);
+            UIFactory.Image(UIFactory.Rect("HeaderLine", parent, Center, Center, position + new Vector2(0f, -26f), new Vector2(180f, 1f)),
+                new Color(UIFactory.Gold.r, UIFactory.Gold.g, UIFactory.Gold.b, 0.4f));
+        }
+
+        static void Divider(RectTransform parent, float x, Color color)
+        {
+            UIFactory.Image(UIFactory.Rect("Divider", parent, Center, Center, new Vector2(x, 20f), new Vector2(2f, 600f)), color);
+            Diamond(parent, new Vector2(x, 320f), 10f, color);
+            Diamond(parent, new Vector2(x, 40f), 16f, UIFactory.Gold);
+            Diamond(parent, new Vector2(x, -280f), 10f, color);
+        }
+
+        static void Diamond(RectTransform parent, Vector2 position, float size, Color color, Vector2? anchor = null)
+        {
+            Vector2 a = anchor ?? Center;
+            RectTransform rect = UIFactory.Rect("Diamond", parent, a, Center, position, new Vector2(size, size));
+            rect.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            UIFactory.Image(rect, color);
+        }
+
+        InventorySlot BuildInventorySlot(RectTransform parent, string objectName, Vector2 position, string label)
+        {
+            RectTransform rect = UIFactory.Rect(objectName, parent, Center, Center, position, Vector2.one * InventorySlotSize);
+            var slot = new InventorySlot
+            {
+                Rect = rect,
+                Disc = UIFactory.Image(UIFactory.Stretch("Disc", rect, 6f), new Color(0.07f, 0.08f, 0.11f, 1f), UIFactory.Circle),
+                Frame = UIFactory.Image(UIFactory.Stretch("Frame", rect), new Color(0.6f, 0.52f, 0.36f, 1f), UIFactory.Ring(0.04f))
+            };
+            slot.Label = UIFactory.Text(UIFactory.Stretch("Label", rect, 16f), label, 19f, Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
+            slot.Tag = UIFactory.Text(UIFactory.Rect("Tag", rect, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), new Vector2(0f, -8f),
+                new Vector2(190f, 28f)), "", 15f, UIFactory.MutedText, TextAlignmentOptions.Center, FontStyles.Bold);
+            _inventorySlots.Add(slot);
+            return slot;
+        }
+
+        void NavigateInventory()
+        {
+            Vector2 direction = ReadNavigation();
+            if (direction != Vector2.zero) MoveSelection(direction);
+
+            Mouse mouse = Mouse.current;
+            if (mouse != null)
+            {
+                Vector2 position = mouse.position.ReadValue();
+                if ((position - _lastMouse).sqrMagnitude > 1f)
+                {
+                    _lastMouse = position;
+                    for (int i = 0; i < _inventorySlots.Count; i++)
+                        if (RectTransformUtility.RectangleContainsScreenPoint(_inventorySlots[i].Rect, position, null)) _selectedSlot = i;
+                }
+                if (mouse.leftButton.wasPressedThisFrame &&
+                    RectTransformUtility.RectangleContainsScreenPoint(_inventorySlots[_selectedSlot].Rect, position, null))
+                    ConfirmSelection();
+            }
+
+            Keyboard keyboard = Keyboard.current;
+            Gamepad gamepad = Gamepad.current;
+            if ((keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)) ||
+                (gamepad != null && gamepad.buttonSouth.wasPressedThisFrame))
+                ConfirmSelection();
+        }
+
+        Vector2 ReadNavigation()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null)
+            {
+                if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame) return Vector2.up;
+                if (keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame) return Vector2.down;
+                if (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.aKey.wasPressedThisFrame) return Vector2.left;
+                if (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame) return Vector2.right;
+            }
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad == null) return Vector2.zero;
+            if (gamepad.dpad.up.wasPressedThisFrame) return Vector2.up;
+            if (gamepad.dpad.down.wasPressedThisFrame) return Vector2.down;
+            if (gamepad.dpad.left.wasPressedThisFrame) return Vector2.left;
+            if (gamepad.dpad.right.wasPressedThisFrame) return Vector2.right;
+            Vector2 stick = gamepad.leftStick.ReadValue();
+            if (stick.magnitude < 0.6f)
+            {
+                _stickHeld = false;
+                return Vector2.zero;
+            }
+            if (_stickHeld) return Vector2.zero;
+            _stickHeld = true;
+            return Mathf.Abs(stick.x) > Mathf.Abs(stick.y) ? new Vector2(Mathf.Sign(stick.x), 0f) : new Vector2(0f, Mathf.Sign(stick.y));
+        }
+
+        /// <summary>Escolhe o espaço mais próximo na direção pedida, priorizando os alinhados.</summary>
+        void MoveSelection(Vector2 direction)
+        {
+            Vector2 from = _inventorySlots[_selectedSlot].Rect.anchoredPosition;
+            int best = -1;
+            float bestScore = float.MaxValue;
+            for (int i = 0; i < _inventorySlots.Count; i++)
+            {
+                if (i == _selectedSlot) continue;
+                Vector2 offset = _inventorySlots[i].Rect.anchoredPosition - from;
+                float along = Vector2.Dot(offset, direction);
+                if (along <= 1f) continue;
+                float across = Mathf.Abs(offset.x * direction.y - offset.y * direction.x);
+                float score = along + across * 2.5f;
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    best = i;
+                }
+            }
+            if (best >= 0) _selectedSlot = best;
+        }
+
+        void ConfirmSelection()
+        {
+            InventorySlot slot = _inventorySlots[_selectedSlot];
+            if (!slot.IsPotion || !inventory || inventory.Count(slot.Potion) <= 0) return;
+            inventory.Select(slot.Potion);
         }
 
         void UpdateInventory()
         {
-            for (int i = 0; i < MeValues.Length; i++)
+            float pulse = 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 4f);
+            for (int i = 0; i < _inventorySlots.Count; i++)
             {
-                bool owned = PlayerSession.HasMe(MeValues[i]);
-                _meStatuses[i].text = owned ? "EM POSSE" : "ENTREGUE";
-                _meStatuses[i].color = owned ? UIFactory.Gold : new Color(0.36f, 0.38f, 0.42f, 1f);
-                _meRows[i].color = owned ? new Color(0.09f, 0.105f, 0.14f, 0.92f) : new Color(0.035f, 0.04f, 0.055f, 0.9f);
+                InventorySlot slot = _inventorySlots[i];
+                bool selected = i == _selectedSlot;
+                bool available;
+                if (slot.IsPotion)
+                {
+                    int count = inventory ? inventory.Count(slot.Potion) : 0;
+                    int max = inventory ? (slot.Potion == PotionType.Flask ? inventory.MaxFlasks : inventory.MaxRemnants) : 0;
+                    available = count > 0;
+                    bool active = inventory && inventory.Selected == slot.Potion && available;
+                    slot.Tag.text = active ? $"{count} / {max}   ·   ATIVA" : $"{count} / {max}";
+                    slot.Tag.color = active ? UIFactory.Gold : UIFactory.MutedText;
+                }
+                else
+                {
+                    available = PlayerSession.HasMe(slot.Me);
+                    slot.Tag.text = available ? "" : "ENTREGUE";
+                    slot.Tag.color = new Color(0.45f, 0.47f, 0.52f, 1f);
+                }
+
+                slot.Disc.color = available ? new Color(0.09f, 0.1f, 0.14f, 1f) : new Color(0.035f, 0.04f, 0.05f, 1f);
+                slot.Label.color = available ? Color.white : new Color(0.4f, 0.42f, 0.46f, 1f);
+                Color frame = available ? new Color(0.6f, 0.52f, 0.36f, 1f) : new Color(0.25f, 0.25f, 0.28f, 1f);
+                if (selected) frame = Color.Lerp(frame, new Color(1f, 0.92f, 0.65f, 1f), 0.7f);
+                slot.Frame.color = frame;
+                float scale = Mathf.MoveTowards(slot.Rect.localScale.x, selected ? 1.08f : 1f, Time.unscaledDeltaTime * 1.5f);
+                slot.Rect.localScale = Vector3.one * scale;
             }
-            if (!inventory) return;
-            _flaskCount.text = $"Quantidade: {inventory.Flasks} / {inventory.MaxFlasks}";
-            _remnantCount.text = $"Quantidade: {inventory.Remnants} / {inventory.MaxRemnants}";
+
+            InventorySlot current = _inventorySlots[_selectedSlot];
+            if (_cursor)
+            {
+                _cursor.anchoredPosition = Vector2.Lerp(_cursor.anchoredPosition, current.Rect.anchoredPosition,
+                    1f - Mathf.Exp(-18f * Time.unscaledDeltaTime));
+                Color cursorColor = UIFactory.Gold;
+                cursorColor.a = pulse;
+                _cursorImage.color = cursorColor;
+            }
+            UpdateDescription(current);
+        }
+
+        void UpdateDescription(InventorySlot slot)
+        {
+            _descriptionTitle.text = slot.Title;
+            _descriptionBody.text = slot.Description;
+            if (slot.IsPotion)
+            {
+                int count = inventory ? inventory.Count(slot.Potion) : 0;
+                int max = inventory ? (slot.Potion == PotionType.Flask ? inventory.MaxFlasks : inventory.MaxRemnants) : 0;
+                bool active = inventory && inventory.Selected == slot.Potion && count > 0;
+                _descriptionStatus.text = active ? $"QUANTIDADE  {count} / {max}   ·   POÇÃO ATIVA" : $"QUANTIDADE  {count} / {max}";
+                _descriptionStatus.color = count > 0 ? UIFactory.Gold : UIFactory.MutedText;
+                float heal = inventory ? inventory.HealAmount(slot.Potion) : 0f;
+                _descriptionExtra.text = heal > 0f ? $"Restaura {Mathf.RoundToInt(heal)} de vida." : "";
+            }
+            else
+            {
+                bool owned = PlayerSession.HasMe(slot.Me);
+                _descriptionStatus.text = owned ? "EM POSSE" : $"ENTREGUE NO {slot.Gate}º PORTÃO";
+                _descriptionStatus.color = owned ? UIFactory.Gold : new Color(0.55f, 0.57f, 0.62f, 1f);
+                _descriptionExtra.text = "";
+            }
         }
     }
 }
