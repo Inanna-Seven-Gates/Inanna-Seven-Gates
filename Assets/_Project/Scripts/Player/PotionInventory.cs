@@ -14,7 +14,7 @@ namespace Inanna.Player
     ///  - 3 restos viram 1 frasco automaticamente, desde que haja menos de 3 frascos.
     ///  - Com 3 frascos, os restos acumulam até 3 e esperam; ao gastar um frasco, os 3 restos viram frasco.
     ///  - Item selecionado acabou → troca para o outro, se houver. Se os dois acabarem, Selected = None (HUD vazia).
-    ///  - Tudo é espelhado em PlayerSession, então passa de um portão para o outro.
+    ///  - Tudo é espelhado em PlayerSession, então passa de um portão para o outro (o checkpoint também lê de lá).
     ///
     /// Para a HUD: use os eventos Changed e SelectionChanged e as propriedades Flasks/Remnants/Selected.
     /// </summary>
@@ -51,17 +51,9 @@ namespace Inanna.Player
         {
             if (PlayerSession.Initialized)
             {
-                // veio de outro portão
                 Flasks = PlayerSession.Flasks;
                 Remnants = PlayerSession.Remnants;
                 Selected = PlayerSession.Selected;
-            }
-            else if (SaveSystem.HasSave() && SaveSystem.HasPotionData())
-            {
-                // "Continuar" no menu
-                Flasks = SaveSystem.LoadFlasks();
-                Remnants = SaveSystem.LoadRemnants();
-                Selected = PotionType.None;
             }
             else
             {
@@ -129,6 +121,14 @@ namespace Inanna.Player
             if (other == PotionType.None || Count(other) <= 0) return;
 
             Selected = other;
+            SelectionChanged?.Invoke(Selected);
+            Persist();
+        }
+
+        public void Select(PotionType type)
+        {
+            if (type == PotionType.None || Count(type) <= 0 || Selected == type) return;
+            Selected = type;
             SelectionChanged?.Invoke(Selected);
             Persist();
         }

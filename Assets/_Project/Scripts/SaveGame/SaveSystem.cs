@@ -1,69 +1,51 @@
 using UnityEngine;
 using Inanna.Player;
 
+/// <summary>
+/// Checkpoint único: gravado no início de cada fase com a cena, os me's restantes e as poções.
+/// A vida não é salva, porque toda fase começa com a vida cheia.
+/// </summary>
 public static class SaveSystem
 {
     private const string ChaveCena = "save_cena";
-    private const string ChaveX = "save_x";
-    private const string ChaveY = "save_y";
-    private const string ChaveZ = "save_z";
     private const string ChaveFrascos = "save_frascos";
     private const string ChaveRestos = "save_restos";
+    private const string ChaveMes = "save_mes";
+    private static readonly string[] ChavesAntigas = { "save_x", "save_y", "save_z" };
 
-    public static bool HasSave()
-    {
-        return PlayerPrefs.HasKey(ChaveCena);
-    }
+    public static bool HasSave() => PlayerPrefs.HasKey(ChaveCena) && !string.IsNullOrEmpty(SavedScene);
+    public static string SavedScene => PlayerPrefs.GetString(ChaveCena);
 
-    /// <summary>Salva cena, posição e as poções atuais (frascos e restos).</summary>
-    public static void SaveGame(string cena, Vector3 posicao)
+    public static void SaveCheckpoint(string cena)
     {
         PlayerPrefs.SetString(ChaveCena, cena);
-        PlayerPrefs.SetFloat(ChaveX, posicao.x);
-        PlayerPrefs.SetFloat(ChaveY, posicao.y);
-        PlayerPrefs.SetFloat(ChaveZ, posicao.z);
         PlayerPrefs.SetInt(ChaveFrascos, PlayerSession.Flasks);
         PlayerPrefs.SetInt(ChaveRestos, PlayerSession.Remnants);
+        PlayerPrefs.SetInt(ChaveMes, PlayerSession.RemainingMesMask);
+        foreach (string chave in ChavesAntigas) PlayerPrefs.DeleteKey(chave);
         PlayerPrefs.Save();
     }
 
-    public static string LoadScene()
+    /// <summary>Restaura em PlayerSession o estado do checkpoint. Retorna false se não houver save.</summary>
+    public static bool LoadIntoSession()
     {
-        return PlayerPrefs.GetString(ChaveCena);
+        if (!HasSave()) return false;
+        PlayerSession.Reset();
+        PlayerSession.InitializeMes(PlayerPrefs.GetInt(ChaveMes, PlayerSession.AllMesMask));
+        PlayerSession.Flasks = PlayerPrefs.GetInt(ChaveFrascos, 0);
+        PlayerSession.Remnants = PlayerPrefs.GetInt(ChaveRestos, 0);
+        PlayerSession.Selected = PotionType.None;
+        PlayerSession.Initialized = true;
+        return true;
     }
 
-    public static Vector3 LoadPosition()
-    {
-        return new Vector3(
-            PlayerPrefs.GetFloat(ChaveX),
-            PlayerPrefs.GetFloat(ChaveY),
-            PlayerPrefs.GetFloat(ChaveZ));
-    }
-
-    public static bool HasPotionData()
-    {
-        return PlayerPrefs.HasKey(ChaveFrascos) || PlayerPrefs.HasKey(ChaveRestos);
-    }
-
-    public static int LoadFlasks()
-    {
-        return PlayerPrefs.GetInt(ChaveFrascos, 0);
-    }
-
-    public static int LoadRemnants()
-    {
-        return PlayerPrefs.GetInt(ChaveRestos, 0);
-    }
-
-    /// <summary>Apaga só as chaves do save.</summary>
     public static void DeleteSave()
     {
         PlayerPrefs.DeleteKey(ChaveCena);
-        PlayerPrefs.DeleteKey(ChaveX);
-        PlayerPrefs.DeleteKey(ChaveY);
-        PlayerPrefs.DeleteKey(ChaveZ);
         PlayerPrefs.DeleteKey(ChaveFrascos);
         PlayerPrefs.DeleteKey(ChaveRestos);
+        PlayerPrefs.DeleteKey(ChaveMes);
+        foreach (string chave in ChavesAntigas) PlayerPrefs.DeleteKey(chave);
         PlayerPrefs.Save();
     }
 }

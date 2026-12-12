@@ -25,9 +25,8 @@ public class MainMenu : MonoBehaviour
 
     public void Continue()
     {
-        if (!SaveSystem.HasSave()) return;
-        PlayerSession.Reset();   // poções vêm do save
-        SceneManager.LoadScene(SaveSystem.LoadScene());
+        if (!SaveSystem.LoadIntoSession()) return;
+        SceneManager.LoadScene(SaveSystem.SavedScene);
     }
 
     public void AbrirCreditos()
@@ -44,7 +43,6 @@ public class MainMenu : MonoBehaviour
 
     public void Exit()
     {
-        Debug.Log("Saindo do jogo...");
         Application.Quit();
 
 #if UNITY_EDITOR
