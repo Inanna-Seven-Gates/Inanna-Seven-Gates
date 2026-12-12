@@ -6,13 +6,11 @@ using UnityEngine;
 namespace Inanna.Levels
 {
     /// <summary>
-    /// Interruptor que liga de vez quando pelo menos <see cref="requiredCount"/> dos interruptores filhos estão
-    /// ligados ao mesmo tempo. Exemplo: as 5 alavancas com tempo da P6 abrem a porta L' e ela não fecha mais
-    /// quando as alavancas apagam. Use como interruptor de um <see cref="SwitchGate"/>.
+    /// Switch that stays on once <see cref="requiredCount"/> of its switches are on at the same time,
+    /// even if they turn off later. Use it as an input of a <see cref="SwitchGate"/>.
     /// </summary>
     public class SwitchLatch : MonoBehaviour, ISwitch
     {
-        [Tooltip("Componentes que implementam ISwitch (ex.: DamageSwitch com SwitchTimeout).")]
         [SerializeField] MonoBehaviour[] switches = Array.Empty<MonoBehaviour>();
         [SerializeField, Min(1)] int requiredCount = 1;
 
@@ -23,7 +21,7 @@ namespace Inanna.Levels
         public IEnumerable<ISwitch> Switches => switches.Where(s => s).OfType<ISwitch>();
         int ActiveCount => Switches.Count(item => item.IsActivated);
 
-        /// <summary>Travado, ou com interruptores suficientes ligados agora (o validador liga todos de uma vez).</summary>
+        // Also true without latching, because the route validator turns every switch on at once.
         public bool IsActivated => _latched || ActiveCount >= requiredCount;
 
         void OnEnable()
@@ -55,7 +53,7 @@ namespace Inanna.Levels
             for (int i = 0; i < switches.Length; i++)
             {
                 if (switches[i] == null || switches[i] is ISwitch) continue;
-                Debug.LogWarning($"{name}: {switches[i].GetType().Name} não implementa ISwitch e foi removido.", this);
+                Debug.LogWarning($"{name}: {switches[i].GetType().Name} does not implement ISwitch and was removed.", this);
                 switches[i] = null;
             }
         }

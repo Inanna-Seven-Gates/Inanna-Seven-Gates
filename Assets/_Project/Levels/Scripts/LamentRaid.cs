@@ -8,31 +8,27 @@ using UnityEngine.Events;
 namespace Inanna.Levels
 {
     /// <summary>
-    /// Raid de sobrevivência por tempo (lamento do funeral da P6). Ao ser acionada, tranca as passagens,
-    /// solta as ondas (grupos de inimigos desativados na cena) nos tempos marcados e, quando o lamento acaba,
-    /// destranca tudo. Como <see cref="IActivatable"/>, pode ser acionada pela chave (KeyPickup.onCollected).
+    /// Timed survival raid (P6 lament). Locks its lockables, releases enemy waves and unlocks when time runs out.
     /// </summary>
     public class LamentRaid : MonoBehaviour, IActivatable
     {
         [Serializable]
         struct Wave
         {
-            [Tooltip("Grupo de inimigos, desativado na cena. É ativado quando a onda começa.")]
+            [Tooltip("Inactive group of enemies.")]
             public GameObject group;
-            [Tooltip("Segundos depois do início do lamento.")]
+            [Tooltip("Seconds after the raid starts. Ignored when advanceWhenCleared is on.")]
             [Min(0f)] public float startTime;
         }
 
-        [Tooltip("Duração do lamento (s). A raid acaba quando ele termina.")]
         [SerializeField, Min(1f)] float duration = 75f;
         [SerializeField] Wave[] waves = Array.Empty<Wave>();
-        [Tooltip("Ligado: ignora o startTime. A próxima onda vem quando a anterior morre (depois de clearedDelay) " +
-                 "ou quando passa maxWaveInterval, o que vier primeiro. Os grupos viram modelos: cada onda é uma cópia, " +
-                 "e a lista recomeça do início se o jogador limpar todas antes do fim do lamento.")]
+        [Tooltip("The next wave comes when the current one dies (plus clearedDelay) or after maxWaveInterval, " +
+                 "whichever is first. Groups are used as templates and cycle until the raid ends.")]
         [SerializeField] bool advanceWhenCleared;
         [SerializeField, Min(1f)] float maxWaveInterval = 12f;
         [SerializeField, Min(0f)] float clearedDelay = 1.5f;
-        [Tooltip("Componentes que implementam ILockable (ex.: RoomGate). Trancam durante o lamento.")]
+        [Tooltip("ILockable components (e.g. RoomGate), locked while the raid runs.")]
         [SerializeField] MonoBehaviour[] lockables = Array.Empty<MonoBehaviour>();
         [SerializeField] UnityEvent onStarted = new UnityEvent();
         [SerializeField] UnityEvent onFinished = new UnityEvent();
@@ -51,7 +47,7 @@ namespace Inanna.Levels
 
         void OnDisable()
         {
-            // Corrotina interrompida: não deixa a fase trancada para sempre.
+            // Never leave the level locked if the raid is interrupted.
             if (_routine == null) return;
             StopCoroutine(_routine);
             _routine = null;
@@ -62,7 +58,7 @@ namespace Inanna.Levels
         {
             if (IsActivated) return;
             IsActivated = true;
-            foreach (var lockable in lockables.Where(l => l).OfType<ILockable>()) lockable.Lock();
+            foreach (var lockable in Lockables) lockable.Lock();
             onStarted.Invoke();
             _routine = StartCoroutine(Run());
         }
@@ -87,7 +83,7 @@ namespace Inanna.Levels
                 {
                     var template = templates[index++ % templates.Length];
                     var wave = Instantiate(template, template.transform.parent);
-                    wave.name = $"{template.name} (cópia {index})";
+                    wave.name = $"{template.name} (copy {index})";
                     wave.SetActive(true);
                     current = wave.GetComponentsInChildren<Health>();
                 }
@@ -124,7 +120,7 @@ namespace Inanna.Levels
         void Finish(bool animate)
         {
             IsFinished = true;
-            foreach (var lockable in lockables.Where(l => l).OfType<ILockable>())
+            foreach (var lockable in Lockables)
             {
                 if (animate) lockable.Unlock();
                 else lockable.SetLockedImmediate(false);
@@ -132,23 +128,25 @@ namespace Inanna.Levels
             if (animate) onFinished.Invoke();
         }
 
-        /// <summary>Estado na hora, sem ondas nem eventos (save e validador). Ativado = lamento já terminou.</summary>
+        /// <summary>Applies the state instantly, without waves or events (save and route validator). Activated = finished.</summary>
         public void SetActivatedImmediate(bool activated)
         {
             IsActivated = activated;
             IsFinished = activated;
-            // Lamento não começado: as passagens ficam como estão (a mesma porta pode ser de um SwitchGate,
-            // ex.: a k' da P6 abre com a chave e o lamento só a segura fechada enquanto dura).
+            // Not started: leave the lockables alone. The same door may also belong to a SwitchGate
+            // (P6's k' opens with the key; the raid only holds it shut while it runs).
             if (!activated) return;
-            foreach (var lockable in lockables.Where(l => l).OfType<ILockable>()) lockable.SetLockedImmediate(false);
+            foreach (var lockable in Lockables) lockable.SetLockedImmediate(false);
         }
 
-        [ContextMenu("Começar o lamento (teste)")]
+        System.Collections.Generic.IEnumerable<ILockable> Lockables => lockables.Where(l => l).OfType<ILockable>();
+
+        [ContextMenu("Start raid (test)")]
         void ActivateFromContextMenu()
         {
             if (!Application.isPlaying)
             {
-                Debug.LogWarning($"{name}: entre no Play mode para começar.", this);
+                Debug.LogWarning($"{name}: enter Play mode to start the raid.", this);
                 return;
             }
             Activate();
@@ -159,7 +157,7 @@ namespace Inanna.Levels
             for (int i = 0; i < lockables.Length; i++)
             {
                 if (lockables[i] == null || lockables[i] is ILockable) continue;
-                Debug.LogWarning($"{name}: {lockables[i].GetType().Name} não implementa ILockable e foi removido.", this);
+                Debug.LogWarning($"{name}: {lockables[i].GetType().Name} does not implement ILockable and was removed.", this);
                 lockables[i] = null;
             }
         }
