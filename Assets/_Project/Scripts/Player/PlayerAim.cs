@@ -24,6 +24,7 @@ namespace Inanna.Player
         {
             if (!input) input = GetComponent<PlayerInputReader>();
             if (!cam) cam = Camera.main;
+            if (aimMarker) PlayerOverlayVisual.Mark(aimMarker.gameObject);
         }
 
         void Update()
