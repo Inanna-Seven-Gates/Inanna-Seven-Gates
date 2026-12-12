@@ -1,445 +1,201 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
 namespace Inanna.Combat
 {
-    public class GidimErranteAI : MonoBehaviour
+    /// <summary>
+    /// Errante: cerca Inanna em grupo, cada um em um lado. Poucos atacam ao mesmo tempo enquanto os outros
+    /// rodeiam à espera. Alterna a Punhalada Reta (estocada com avanço curto) e o Corte Vertical.
+    /// </summary>
+    [RequireComponent(typeof(Health), typeof(NavMeshAgent))]
+    public class GidimErranteAI : GidimAIBase
     {
-        private enum State
-        {
-            Idle,      
-            Chase,
-            Attack,
-            Cooldown,
-            Return,    
-            Dead
-        }
-
-        [Header("Referências")]
-        [SerializeField] private Transform player;
-        [SerializeField] private NavMeshAgent agent;
-        [SerializeField] private Animator animator;
-        [SerializeField] private Health health;
-
-        [Header("Atributos")]
-        [SerializeField] private float moveSpeed = 4.1f;
-        [SerializeField] private float damage = 8f;
-        [SerializeField] private float knockback = 0f;
-
-        [Header("Percepção")]
-        [Tooltip("Distância em que o inimigo passa a perseguir o jogador.")]
-        [SerializeField] private float detectionRange = 10f;
-        [Tooltip("Distância em que o inimigo desiste e volta ao ponto de origem. Deve ser maior que a detecção.")]
-        [SerializeField] private float loseInterestRange = 14f;
+        [SerializeField] float moveSpeed = 4.1f;
+        [SerializeField] float damage = 8f;
+        [SerializeField] float knockback = 0.5f;
+        [SerializeField] float stabRange = 1.1f;
+        [SerializeField] float stabTelegraph = 0.45f;
+        [SerializeField] float verticalRange = 1.2f;
+        [SerializeField] float verticalTelegraph = 0.55f;
+        [SerializeField] float attackCooldown = 1.2f;
+        [SerializeField] float hitboxDuration = 0.15f;
+        [Tooltip("Distância ao redor da Inanna de onde os Errantes que vão atacar se aproximam.")]
+        [SerializeField] float flankRadius = 0.9f;
+        [Tooltip("Meio-ângulo do Corte Vertical.")]
+        [SerializeField] float attackAngle = 75f;
 
         [Header("Punhalada Reta")]
-        [SerializeField] private float stabRange = 1.1f;
-        [SerializeField] private float stabTelegraph = 0.45f;
+        [SerializeField] float stabWidth = 0.55f;
+        [SerializeField] float stabLunge = 0.6f;
 
-        [Header("Corte Vertical")]
-        [SerializeField] private float verticalRange = 1.2f;
-        [SerializeField] private float verticalTelegraph = 0.55f;
+        [Header("Grupo")]
+        [SerializeField, Min(1)] int maxSimultaneousAttackers = 2;
+        [Tooltip("Distância em que os Errantes sem vez de atacar ficam rodeando.")]
+        [SerializeField] float waitRadius = 2.6f;
+        [SerializeField] float groupRadius = 9f;
+        [Tooltip("Tempo máximo para alcançar a Inanna depois de ganhar a vez de atacar.")]
+        [SerializeField] float engageTimeout = 3f;
 
-        [Header("Combate")]
-        [SerializeField] private float attackCooldown = 1.2f;
-        [Tooltip("Meio-ângulo do cone de ataque (o leque total é o dobro).")]
-        [SerializeField] private float attackAngle = 70f;
+        static readonly List<GidimErranteAI> Active = new();
+        static readonly HashSet<GidimErranteAI> Attackers = new();
+        static readonly List<GidimErranteAI> Group = new();
 
-        [Header("Visualização da Hitbox / Telegraph")]
-        [SerializeField] private bool showHitbox = true;
-        [SerializeField] private float hitboxDuration = 0.15f;
-        [Tooltip("Material transparente. Se vazio, usa Sprites/Default como quebra-galho.")]
-        [SerializeField] private Material attackAreaMaterial;
-        [SerializeField] private Color telegraphColor = new Color(1f, 0.65f, 0.05f, 0.45f);
-        [SerializeField] private Color activeAttackColor = new Color(1f, 0.15f, 0.15f, 0.65f);
-        [Tooltip("Folga acima do chão. A base do collider é detectada automaticamente.")]
-        [SerializeField] private float groundOffset = 0.04f;
+        float _nextAttack;
+        float _engagedUntil;
+        float _slotAngle;
+        float _nextSlotUpdate;
 
-        private const float ArriveDistance = 0.3f;
+        protected override bool InterruptedByHits => true;
 
-        private Health playerHealth;
-        private Vector3 spawnPosition;
-        private State currentState = State.Idle;
-        private Coroutine attackCoroutine;
-        private float nextAttackTime;
-
-        private MeshFilter attackAreaFilter;
-        private MeshRenderer attackAreaRenderer;
-        private MaterialPropertyBlock attackAreaMpb;
-
-        public bool IsDead => currentState == State.Dead;
-
-        private bool PlayerDead => playerHealth != null && playerHealth.IsDead;
-
-        // ---------------- Ciclo de vida ----------------
-
-        private void Awake()
+        void Awake()
         {
-            if (agent == null) agent = GetComponent<NavMeshAgent>();
-            if (animator == null) animator = GetComponentInChildren<Animator>();
-            if (health == null) health = GetComponent<Health>();
-
-            if (health != null)
-                health.Died += Die;
-            else
-                Debug.LogError("GidimErranteAI precisa de um componente Health!", this);
-
-            if (agent != null)
-            {
-                agent.speed = moveSpeed;
-                agent.stoppingDistance = 0.9f;
-                agent.updateRotation = false;
-            }
-
-            if (player == null)
-                TryFindPlayer();
-
-            if (player != null)
-                playerHealth = FindHealth(player);
-            else
-                Debug.LogWarning("Gidim: Player (tag Player) não encontrado! Vai tentar de novo no Update.", this);
-
-            spawnPosition = transform.position;
+            InitializeBase(moveSpeed, 0.15f);
             loseInterestRange = Mathf.Max(loseInterestRange, detectionRange);
-
-            SetupAttackAreaVisual();
+            _nextAttack = Time.time + Random.Range(0.2f, 0.8f);
+            Active.Add(this);
         }
 
-        private void OnDestroy()
+        protected override void OnDestroy()
         {
-            if (health != null)
-                health.Died -= Die;
+            Active.Remove(this);
+            Attackers.Remove(this);
+            base.OnDestroy();
         }
 
-        /// <summary>Prefab não guarda referência de cena: acha a Inanna pela tag "Player".</summary>
-        private void TryFindPlayer()
+        void Update()
         {
-            GameObject go = GameObject.FindGameObjectWithTag("Player");
-            if (go != null)
-                player = go.transform;
-        }
-
-        private void Update()
-        {
-            if (!IsDead && player == null)
+            if (!PrepareTick())
             {
-                TryFindPlayer();
-                if (player != null)
-                    playerHealth = FindHealth(player);
-            }
-
-            if (IsDead || player == null || agent == null || !agent.isOnNavMesh)
+                Attackers.Remove(this);
                 return;
-
-            if (PlayerDead)
-            {
-                if (currentState == State.Attack)
-                    InterruptAttack();
-
-                if (currentState == State.Chase || currentState == State.Cooldown)
-                    currentState = State.Return;
             }
+            if (Busy) return;
 
-            switch (currentState)
+            FacePlayer();
+            float distance = PlayerDistance;
+            bool engaged = UpdateEngagement(distance);
+
+            if (engaged && distance <= Mathf.Max(verticalRange, stabRange + stabLunge))
             {
-                case State.Idle:
-                    if (CanSeePlayer())
-                        currentState = State.Chase;
-                    break;
-
-                case State.Chase:
-                    ChaseTarget();
-                    break;
-
-                case State.Cooldown:
-                    FaceTarget();
-
-                    if (GetDistanceToTarget() > loseInterestRange)
-                        currentState = State.Return;
-                    else if (Time.time >= nextAttackTime)
-                        currentState = State.Chase;
-                    break;
-
-                case State.Return:
-                    ReturnToSpawn();
-                    break;
-            }
-        }
-
-        // ---------------- Movimento ----------------
-
-        private bool CanSeePlayer()
-        {
-            return !PlayerDead && GetDistanceToTarget() <= detectionRange;
-        }
-
-        private void ChaseTarget()
-        {
-            float distance = GetDistanceToTarget();
-
-            if (distance > loseInterestRange)
-            {
-                currentState = State.Return;
+                bool stab = distance > verticalRange || Random.value < 0.5f;
+                RunAction(stab ? Stab() : VerticalCut());
                 return;
             }
 
-            FaceTarget();
+            Vector3 slot = SlotPosition(engaged ? flankRadius : waitRadius);
+            if (FlatDistance(transform.position, slot) <= 0.3f) StopAgent(false);
+            else if (!SetDestination(slot, 1.5f)) SetDestination(player.position);
+        }
 
-            if (distance <= verticalRange)
+        bool UpdateEngagement(float distance)
+        {
+            bool engaged = Attackers.Contains(this);
+            if (engaged && Time.time > _engagedUntil)
             {
-                StopMovement();
-
-                if (Time.time >= nextAttackTime)
-                    StartAttack(distance);
-
-                return;
-            }
-
-            agent.isStopped = false;
-            agent.SetDestination(player.position);
-        }
-
-        private void ReturnToSpawn()
-        {
-            if (CanSeePlayer())
-            {
-                currentState = State.Chase;
-                return;
-            }
-
-            Vector3 flat = transform.position - spawnPosition;
-            flat.y = 0f;
-
-            if (flat.magnitude <= ArriveDistance)
-            {
-                StopMovement();
-                currentState = State.Idle;
-                return;
-            }
-
-            agent.isStopped = false;
-            agent.SetDestination(spawnPosition);
-        }
-
-        private void StopMovement()
-        {
-            if (agent == null || !agent.isOnNavMesh)
-                return;
-
-            agent.isStopped = true;
-            agent.ResetPath();
-        }
-
-        // ---------------- Ataque ----------------
-
-        private void StartAttack(float distance)
-        {
-            if (currentState != State.Chase)
-                return;
-
-            currentState = State.Attack;
-            StopMovement();
-
-            bool useStab = distance <= stabRange && Random.value < 0.5f;
-            attackCoroutine = StartCoroutine(PerformAttack(useStab));
-        }
-
-        private IEnumerator PerformAttack(bool useStab)
-        {
-            float telegraph = useStab ? stabTelegraph : verticalTelegraph;
-            float range = useStab ? stabRange : verticalRange;
-
-            if (animator != null)
-                animator.SetTrigger(useStab ? "Stab" : "VerticalSlash");
-
-            // 1) Aviso visual (telegraph)
-            SetAttackAreaVisual(true, range, telegraphColor);
-
-            float endTime = Time.time + telegraph;
-            while (Time.time < endTime)
-            {
-                FaceTarget();
-                yield return null;
-            }
-
-            // 2) Janela ativa de dano
-            SetAttackAreaVisual(true, range, activeAttackColor);
-
-            if (IsTargetInAttackRange(range))
-                ApplyDamage();
-
-            yield return new WaitForSeconds(hitboxDuration);
-
-            // 3) Recuperação
-            SetAttackAreaVisual(false);
-            attackCoroutine = null;
-            nextAttackTime = Time.time + attackCooldown;
-            currentState = State.Cooldown;
-        }
-
-        /// <summary>Cancela o golpe em andamento (jogador morreu).</summary>
-        private void InterruptAttack()
-        {
-            if (attackCoroutine != null)
-            {
-                StopCoroutine(attackCoroutine);
-                attackCoroutine = null;
-            }
-
-            SetAttackAreaVisual(false);
-            currentState = State.Chase;
-        }
-
-        private void ApplyDamage()
-        {
-            if (playerHealth == null || playerHealth.IsDead)
-                return;
-
-            Vector3 direction = player.position - transform.position;
-            direction.y = 0f;
-            direction = direction.sqrMagnitude > 0.001f ? direction.normalized : transform.forward;
-
-            playerHealth.TakeDamage(new DamageInfo(damage, transform.position, direction, knockback, gameObject));
-        }
-
-        private bool IsTargetInAttackRange(float range)
-        {
-            Vector3 direction = player.position - transform.position;
-            direction.y = 0f;
-
-            if (direction.magnitude > range)
+                Attackers.Remove(this);
+                _nextAttack = Time.time + 0.5f;
                 return false;
-
-            return Vector3.Angle(transform.forward, direction) <= attackAngle;
-        }
-
-        // ---------------- Utilidades ----------------
-
-        private static Health FindHealth(Transform t)
-        {
-            Health h = t.GetComponent<Health>();
-            if (h == null) h = t.GetComponentInParent<Health>();
-            if (h == null) h = t.root.GetComponentInChildren<Health>(true);
-            if (h == null) Debug.LogError("Gidim: Nenhum Health encontrado em " + t.root.name, t.root);
-            return h;
-        }
-
-        private float GetDistanceToTarget()
-        {
-            Vector3 d = player.position - transform.position;
-            d.y = 0f;
-            return d.magnitude;
-        }
-
-        private void FaceTarget()
-        {
-            Vector3 direction = player.position - transform.position;
-            direction.y = 0f;
-
-            if (direction.sqrMagnitude < 0.001f)
-                return;
-
-            transform.rotation = Quaternion.Slerp(
-                transform.rotation,
-                Quaternion.LookRotation(direction),
-                12f * Time.deltaTime
-            );
-        }
-
-        public void Die()
-        {
-            if (IsDead)
-                return;
-
-            currentState = State.Dead;
-
-            if (attackCoroutine != null)
-            {
-                StopCoroutine(attackCoroutine);
-                attackCoroutine = null;
             }
-
-            SetAttackAreaVisual(false);
-            StopMovement();
-
-            if (agent != null)
-                agent.enabled = false;
-
-            if (animator != null)
-                animator.SetTrigger("Death");
-
-            enabled = false;
-        }
-
-        // ---------------- Visualização da hitbox ----------------
-
-        private void SetupAttackAreaVisual()
-        {
-            if (!showHitbox) return;
-
-            // A base do collider define a altura do chão (o pivô pode estar no centro do corpo).
-            float footY = 0f;
-            Collider col = GetComponent<Collider>();
-            if (col != null)
-                footY = col.bounds.min.y - transform.position.y;
-
-            var go = new GameObject("AttackAreaVisual");
-            go.transform.SetParent(transform, false);
-            go.transform.localPosition = new Vector3(0f, footY + groundOffset, 0f);
-
-            attackAreaFilter = go.AddComponent<MeshFilter>();
-            attackAreaFilter.sharedMesh = OverlayMeshes.Sector(attackAngle * 2f);
-
-            attackAreaRenderer = go.AddComponent<MeshRenderer>();
-            attackAreaRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            attackAreaRenderer.receiveShadows = false;
-            attackAreaRenderer.sharedMaterial = attackAreaMaterial != null
-                ? attackAreaMaterial
-                : new Material(Shader.Find("Sprites/Default"));
-
-            attackAreaMpb = new MaterialPropertyBlock();
-            go.SetActive(false);
-        }
-
-        private void SetAttackAreaVisual(bool visible, float range = 1f, Color? color = null)
-        {
-            if (attackAreaRenderer == null)
-                return;
-
-            if (!visible)
+            if (!engaged && Time.time >= _nextAttack && distance <= waitRadius + 2f)
             {
-                attackAreaRenderer.gameObject.SetActive(false);
-                return;
+                Attackers.RemoveWhere(attacker => !attacker || attacker.Dead);
+                if (Attackers.Count < maxSimultaneousAttackers)
+                {
+                    Attackers.Add(this);
+                    _engagedUntil = Time.time + engageTimeout;
+                    return true;
+                }
             }
-
-            Color c = color ?? telegraphColor;
-            attackAreaMpb.SetColor("_BaseColor", c);
-            attackAreaMpb.SetColor("_Color", c);
-            attackAreaRenderer.SetPropertyBlock(attackAreaMpb);
-
-            attackAreaRenderer.transform.localScale = new Vector3(range, 1f, range);
-            attackAreaRenderer.gameObject.SetActive(true);
+            return engaged;
         }
 
-        private void OnDrawGizmosSelected()
+        Vector3 SlotPosition(float radius)
         {
-            Vector3 p = transform.position;
-
-            Gizmos.color = Color.yellow;
-            Gizmos.DrawWireSphere(p, detectionRange);
-
-            Gizmos.color = new Color(1f, 0.5f, 0f);
-            Gizmos.DrawWireSphere(p, loseInterestRange);
-
-            Gizmos.color = Color.red;
-            Vector3 fwd = transform.forward;
-            Vector3 l = Quaternion.AngleAxis(-attackAngle, Vector3.up) * fwd;
-            Vector3 r = Quaternion.AngleAxis(attackAngle, Vector3.up) * fwd;
-            Gizmos.DrawLine(p, p + l * verticalRange);
-            Gizmos.DrawLine(p, p + r * verticalRange);
-            Gizmos.DrawWireSphere(p, stabRange);
-            Gizmos.DrawWireSphere(p, verticalRange);
+            if (Time.time >= _nextSlotUpdate)
+            {
+                _nextSlotUpdate = Time.time + 0.25f;
+                _slotAngle = ComputeSlotAngle();
+            }
+            return player.position + Quaternion.Euler(0f, _slotAngle, 0f) * Vector3.forward * radius;
         }
+
+        /// <summary>Divide o círculo ao redor da Inanna entre o grupo, mantendo cada um perto do lado onde já está.</summary>
+        float ComputeSlotAngle()
+        {
+            Group.Clear();
+            foreach (GidimErranteAI other in Active)
+            {
+                if (!other || other.Dead || !other.isActiveAndEnabled || other.player != player) continue;
+                if (FlatDistance(other.transform.position, player.position) > groupRadius || !other.IsSameFloor()) continue;
+                Group.Add(other);
+            }
+            if (!Group.Contains(this)) Group.Add(this);
+
+            Vector3 center = player.position;
+            Group.Sort((a, b) => AngleAround(center, a.transform.position).CompareTo(AngleAround(center, b.transform.position)));
+
+            int count = Group.Count;
+            float step = 360f / count;
+            float sumX = 0f, sumY = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                float radians = (AngleAround(center, Group[i].transform.position) - i * step) * Mathf.Deg2Rad;
+                sumX += Mathf.Sin(radians);
+                sumY += Mathf.Cos(radians);
+            }
+            float start = Mathf.Atan2(sumX, sumY) * Mathf.Rad2Deg;
+            return start + Group.IndexOf(this) * step;
+        }
+
+        static float AngleAround(Vector3 center, Vector3 position) =>
+            Mathf.Atan2(position.x - center.x, position.z - center.z) * Mathf.Rad2Deg;
+
+        IEnumerator Stab()
+        {
+            StopAgent();
+            AttackTelegraph telegraph = Telegraph;
+            telegraph?.ShowRect(stabRange + stabLunge, stabWidth, telegraphColor);
+            yield return Windup(stabTelegraph, 0.7f, t => telegraph?.SetProgress(t));
+            if (ActionInterrupted) yield break;
+
+            telegraph?.SetColor(activeAttackColor);
+            bool hit = false;
+            void TryHit()
+            {
+                if (hit || !PlayerInRect(stabRange, stabWidth * 0.5f)) return;
+                hit = true;
+                DamagePlayer(damage, knockback, transform.forward);
+            }
+            yield return Dash(transform.forward, stabLunge, 0.1f, TryHit);
+            TryHit();
+            yield return new WaitForSeconds(hitboxDuration);
+            telegraph?.Hide();
+            yield return new WaitForSeconds(0.25f);
+        }
+
+        IEnumerator VerticalCut()
+        {
+            StopAgent();
+            AttackTelegraph telegraph = Telegraph;
+            telegraph?.ShowSector(attackAngle * 2f, verticalRange, telegraphColor);
+            yield return Windup(verticalTelegraph, 0.6f, t => telegraph?.SetProgress(t));
+            if (ActionInterrupted) yield break;
+
+            telegraph?.SetColor(activeAttackColor);
+            if (PlayerInSector(verticalRange, attackAngle)) DamagePlayer(damage, knockback);
+            yield return new WaitForSeconds(hitboxDuration);
+            telegraph?.Hide();
+            yield return new WaitForSeconds(0.3f);
+        }
+
+        protected override void OnActionFinished()
+        {
+            Attackers.Remove(this);
+            _nextAttack = Time.time + attackCooldown * Random.Range(0.85f, 1.25f);
+        }
+
+        protected override void OnDeath() => Attackers.Remove(this);
     }
 }

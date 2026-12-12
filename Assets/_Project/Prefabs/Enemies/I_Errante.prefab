@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 7579845040929000788}
   - component: {fileID: 6738421941384914692}
   - component: {fileID: 634027072497021052}
+  - component: {fileID: 7578688439259730580}
   m_Layer: 11
   m_Name: I_Errante
   m_TagString: Untagged
@@ -210,22 +211,42 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 0}
   agent: {fileID: 6762281676992168204}
-  animator: {fileID: 0}
   health: {fileID: 7579845040929000788}
+  hitFeedback: {fileID: 7578688439259730580}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
+  flankRadius: 0.9
+  attackAngle: 70
+  showAttackTelegraph: 1
   attackAreaMaterial: {fileID: 0}
   telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
   activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
   groundOffset: 0.04
+
+--- !u!114 &7578688439259730580
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790112091702457851}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da553261a6a74b3891088a5dd879f6ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.EnemyHitFeedback
+  hitstunDuration: 0.14
+  flashDuration: 0.09

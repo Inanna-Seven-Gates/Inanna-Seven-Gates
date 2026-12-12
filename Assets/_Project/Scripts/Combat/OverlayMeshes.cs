@@ -69,6 +69,17 @@ namespace Inanna.Combat
             return _sectors[key] = Build(name, v, t);
         }
 
+        static Mesh _rect;
+
+        /// <summary>Retângulo de largura 1 centrado em X, indo de Z = 0 a Z = 1.</summary>
+        public static Mesh Rect()
+        {
+            if (_rect) return _rect;
+            var v = new[] { new Vector3(-0.5f, 0f, 0f), new Vector3(0.5f, 0f, 0f), new Vector3(-0.5f, 0f, 1f), new Vector3(0.5f, 0f, 1f) };
+            var t = new[] { 0, 2, 3, 0, 3, 1 };
+            return _rect = Build("OverlayRect", v, t);
+        }
+
         static Vector3 Dir(float radians) => new(Mathf.Sin(radians), 0f, Mathf.Cos(radians));
 
         static Mesh Build(string name, Vector3[] v, int[] t)
