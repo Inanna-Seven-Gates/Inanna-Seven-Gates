@@ -11,6 +11,7 @@ namespace Inanna.Levels
     public static class ModularMesh
     {
         static readonly Dictionary<(GameObject, Vector3Int, bool), (Mesh, Material[])> Cache = new();
+        static readonly Dictionary<(GameObject, Vector3Int, bool), Mesh> FlatCache = new();
 
         /// <summary>
         /// Fills a box of <paramref name="size"/> centred on the origin. Vertical: pieces tile X and Y and are
@@ -24,6 +25,76 @@ namespace Inanna.Levels
             built = Build(piece, size, horizontal);
             Cache[key] = built;
             return built;
+        }
+
+        /// <summary>
+        /// Light version of <see cref="Get"/> for a material baked from the piece: a plain box (vertical) or a
+        /// top quad at y = 0 (horizontal), with UVs repeating once per piece so the texture lines up like the
+        /// real tiles would.
+        /// </summary>
+        public static Mesh GetFlat(GameObject piece, Vector3 size, bool horizontal)
+        {
+            var key = (piece, Vector3Int.RoundToInt(size * 100f), horizontal);
+            if (FlatCache.TryGetValue(key, out var built) && built) return built;
+            built = BuildFlat(PieceBounds(piece).size, size, horizontal);
+            built.name = $"{piece.name} flat {size.x:F1}x{size.y:F1}x{size.z:F1}";
+            FlatCache[key] = built;
+            return built;
+        }
+
+        static Mesh BuildFlat(Vector3 piece, Vector3 size, bool horizontal)
+        {
+            // World size of one texture repeat along each axis (whole pieces, as in Build).
+            float Tile(float span, float pieceSpan) => span / Mathf.Max(1, Mathf.RoundToInt(span / pieceSpan));
+            float tileX = Tile(size.x, piece.x);
+            float tileY = horizontal ? 1f : Tile(size.y, piece.y);
+            float tileZ = horizontal ? Tile(size.z, piece.z) : tileX;
+
+            var vertices = new List<Vector3>(); var normals = new List<Vector3>();
+            var uvs = new List<Vector2>(); var triangles = new List<int>();
+            // right/up are as seen from outside the face, so the baked normal map is not mirrored.
+            void Face(Vector3 normal, Vector3 right, Vector3 up, float width, float height, float depth, float tileU, float tileV)
+            {
+                int start = vertices.Count;
+                var centre = normal * depth / 2f;
+                for (int k = 0; k < 4; k++)
+                {
+                    float u = k == 1 || k == 2 ? 1f : -1f, v = k >= 2 ? 1f : -1f;
+                    vertices.Add(centre + right * (u * width / 2f) + up * (v * height / 2f));
+                    normals.Add(normal);
+                    uvs.Add(new Vector2((u + 1f) * width / 2f / tileU, (v + 1f) * height / 2f / tileV));
+                }
+                triangles.AddRange(new[] { start, start + 3, start + 2, start, start + 2, start + 1 });
+            }
+
+            if (horizontal)
+                Face(Vector3.up, Vector3.right, Vector3.forward, size.x, size.z, 0f, tileX, tileZ);
+            else
+            {
+                Face(Vector3.back, Vector3.right, Vector3.up, size.x, size.y, size.z, tileX, tileY);
+                Face(Vector3.forward, Vector3.left, Vector3.up, size.x, size.y, size.z, tileX, tileY);
+                Face(Vector3.left, Vector3.back, Vector3.up, size.z, size.y, size.x, tileZ, tileY);
+                Face(Vector3.right, Vector3.forward, Vector3.up, size.z, size.y, size.x, tileZ, tileY);
+                Face(Vector3.up, Vector3.right, Vector3.forward, size.x, size.z, size.y, tileX, tileZ);
+            }
+
+            var mesh = new Mesh { hideFlags = HideFlags.HideAndDontSave };
+            mesh.SetVertices(vertices); mesh.SetNormals(normals); mesh.SetUVs(0, uvs); mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateTangents();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        static Bounds PieceBounds(GameObject piece)
+        {
+            var bounds = new Bounds();
+            bool first = true;
+            foreach (var filter in piece.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var b = TransformBounds(filter.sharedMesh.bounds, filter.transform.localToWorldMatrix);
+                if (first) { bounds = b; first = false; } else bounds.Encapsulate(b);
+            }
+            return bounds;
         }
 
         static (Mesh, Material[]) Build(GameObject piece, Vector3 size, bool horizontal)

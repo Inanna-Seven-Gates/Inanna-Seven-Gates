@@ -13,12 +13,20 @@ namespace Inanna.Levels
     {
         [Tooltip("Model of one wall piece (the FBX needs Read/Write enabled for builds).")]
         [SerializeField] GameObject piece;
+        [Tooltip("Material baked from the piece. When set, a plain textured box replaces the 3D copies (far lighter).")]
+        [SerializeField] Material baked;
 
         void OnEnable() => Build();
 
         public void Build()
         {
             if (!piece) return;
+            if (baked)
+            {
+                GetComponent<MeshFilter>().sharedMesh = ModularMesh.GetFlat(piece, GetComponent<BoxCollider>().size, horizontal: false);
+                GetComponent<MeshRenderer>().sharedMaterials = new[] { baked };
+                return;
+            }
             var (mesh, materials) = ModularMesh.Get(piece, GetComponent<BoxCollider>().size, horizontal: false);
             GetComponent<MeshFilter>().sharedMesh = mesh;
             GetComponent<MeshRenderer>().sharedMaterials = materials;
