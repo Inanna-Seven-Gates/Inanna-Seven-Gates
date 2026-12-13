@@ -16,6 +16,8 @@ namespace Inanna.Levels.EditorTools
         /// <summary>Maior queda aceita. Quedas maiores que o degrau são sem volta.</summary>
         public float MaxDropHeight = 3.5f;
         public float MoveSpeed = 6f;
+        /// <summary>Alcance real do dash (medido no controle: ~95% do configurado). 0 = sem dash.</summary>
+        public float DashReach = 4.3f;
         /// <summary>Alcance do bumerangue (Gihar).</summary>
         public float RangedReach = 6f;
         /// <summary>Maior alcance corpo a corpo (Cetro, 1,7).</summary>
@@ -29,6 +31,8 @@ namespace Inanna.Levels.EditorTools
         public string EnemyMarkerPrefix = "I_";
 
         public LayerMask GroundMask;
+        /// <summary>Onde dá para pisar: Ground e também Occluder (laje que é piso de um andar e teto do de baixo).</summary>
+        public LayerMask FloorMask;
         public LayerMask ObstacleMask;
         /// <summary>Layer Enemy: só bloqueia o que não é inimigo (alavanca, parede falsa).</summary>
         public LayerMask EnemyLayerMask;
@@ -41,6 +45,7 @@ namespace Inanna.Levels.EditorTools
             var settings = new TraversalSettings
             {
                 GroundMask = LayerMask.GetMask("Ground"),
+                FloorMask = LayerMask.GetMask("Ground", "Occluder"),
                 // Inimigos não contam como obstáculo: o validador assume que eles foram derrotados.
                 ObstacleMask = ~LayerMask.GetMask("Player", "Enemy"),
                 EnemyLayerMask = LayerMask.GetMask("Enemy"),
@@ -61,6 +66,13 @@ namespace Inanna.Levels.EditorTools
                 var speed = new SerializedObject(motor).FindProperty("moveSpeed");
                 if (speed != null) settings.MoveSpeed = speed.floatValue;
             }
+            var dash = controller.GetComponent<Inanna.Player.PlayerDash>();
+            if (dash)
+            {
+                var distance = new SerializedObject(dash).FindProperty("distance");
+                if (distance != null) settings.DashReach = distance.floatValue * 0.95f;
+            }
+            else settings.DashReach = 0f;
             return settings;
         }
 
