@@ -13,6 +13,7 @@ namespace Inanna.Levels
         [Tooltip("Componentes que implementam ILockable (ex.: RoomGate) que fecham na prisão.")]
         [SerializeField] MonoBehaviour[] gates = Array.Empty<MonoBehaviour>();
         [SerializeField, Min(0f)] float delayAfterGates = 1.2f;
+        [SerializeField] ChainBind chains;
         [Tooltip("Apagados um por um, nessa ordem.")]
         [SerializeField] GameObject[] lightsOut = Array.Empty<GameObject>();
         [SerializeField, Min(0f)] float lightInterval = 0.45f;
@@ -32,6 +33,7 @@ namespace Inanna.Levels
         {
             foreach (var gate in gates)
                 if (gate && gate is ILockable lockable) lockable.Lock();
+            if (chains) yield return chains.Bind();
             yield return new WaitForSeconds(delayAfterGates);
 
             foreach (var light in lightsOut)

@@ -1,6 +1,7 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -15,6 +16,7 @@ namespace Inanna.Levels
         [SerializeField, Min(0f)] float fadeSeconds = 2f;
         [SerializeField, Min(1f)] float scrollSeconds = 45f;
         [SerializeField] string menuScene = "MainMenu";
+        [SerializeField] UnityEvent onStarted = new UnityEvent();
 
         bool _rolling;
 
@@ -22,6 +24,7 @@ namespace Inanna.Levels
         {
             if (_rolling) return;
             _rolling = true;
+            onStarted.Invoke();
             StartCoroutine(Run());
         }
 
