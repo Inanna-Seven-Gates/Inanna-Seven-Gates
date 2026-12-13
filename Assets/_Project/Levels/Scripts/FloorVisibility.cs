@@ -35,6 +35,10 @@ namespace Inanna.Levels
         [SerializeField] float fadeOut = 0.12f;
         [SerializeField] float fadeIn = 0.25f;
 
+        [Header("Luz por andar")]
+        [Tooltip("Multiplicador da luz do sol e do ambiente em cada andar (vazio = não mexe). Ex.: P7 = 1 e 0.12, andar de cima escuro.")]
+        [SerializeField] float[] lightByFloor = System.Array.Empty<float>();
+
         [Header("Atualização")]
         [SerializeField] float refreshInterval = 0.15f;
         [SerializeField] float rescanInterval = 1f;
@@ -56,8 +60,14 @@ namespace Inanna.Levels
         Image _fade;
         Coroutine _transition;
 
+        Light _sun;
+        float _sunIntensity, _ambientIntensity, _reflectionIntensity;
+        Color _ambientColor, _ambientSky, _ambientEquator, _ambientGround;
+        bool _lightCaptured;
+
         void OnDisable()
         {
+            ApplyLight(1f);
             for (int i = 0; i < _entries.Count; i++) SetHidden(i, false);
             if (_fade) _fade.color = Color.clear;
         }
@@ -82,6 +92,7 @@ namespace Inanna.Levels
             if (_floor < 0)
             {
                 _floor = floor;
+                ApplyFloorLight();
                 Refresh();
             }
             else if (floor != _floor && _transition == null)
@@ -90,6 +101,7 @@ namespace Inanna.Levels
                 else
                 {
                     _floor = floor;
+                    ApplyFloorLight();
                     Refresh();
                 }
             }
@@ -138,6 +150,7 @@ namespace Inanna.Levels
             _fade.color = Color.black;
             _floor = DetectFloor();
             if (_floor < 0) _floor = floor;
+            ApplyFloorLight();
             Refresh();
             for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / Mathf.Max(0.01f, fadeIn))
             {
@@ -180,6 +193,39 @@ namespace Inanna.Levels
                 });
             }
             _nextRefresh = 0f;
+        }
+
+        void ApplyFloorLight()
+        {
+            if (lightByFloor == null || lightByFloor.Length == 0 || _floor < 0) return;
+            ApplyLight(lightByFloor[Mathf.Min(_floor, lightByFloor.Length - 1)]);
+        }
+
+        void ApplyLight(float multiplier)
+        {
+            if (!_lightCaptured)
+            {
+                if (multiplier == 1f) return;
+                _sun = RenderSettings.sun;
+                if (!_sun)
+                    foreach (Light l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+                        if (l.type == LightType.Directional && (!_sun || l.intensity > _sun.intensity)) _sun = l;
+                _sunIntensity = _sun ? _sun.intensity : 0f;
+                _ambientIntensity = RenderSettings.ambientIntensity;
+                _reflectionIntensity = RenderSettings.reflectionIntensity;
+                _ambientColor = RenderSettings.ambientLight;
+                _ambientSky = RenderSettings.ambientSkyColor;
+                _ambientEquator = RenderSettings.ambientEquatorColor;
+                _ambientGround = RenderSettings.ambientGroundColor;
+                _lightCaptured = true;
+            }
+            if (_sun) _sun.intensity = _sunIntensity * multiplier;
+            RenderSettings.ambientIntensity = _ambientIntensity * multiplier;
+            RenderSettings.reflectionIntensity = _reflectionIntensity * multiplier;
+            RenderSettings.ambientLight = _ambientColor * multiplier;
+            RenderSettings.ambientSkyColor = _ambientSky * multiplier;
+            RenderSettings.ambientEquatorColor = _ambientEquator * multiplier;
+            RenderSettings.ambientGroundColor = _ambientGround * multiplier;
         }
 
         void Refresh()

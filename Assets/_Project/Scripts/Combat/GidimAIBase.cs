@@ -6,6 +6,15 @@ using Inanna.Player;
 namespace Inanna.Combat
 {
     /// <summary>Percepção, navegação, ações com aviso no chão e respostas comuns dos espectros Gidim.</summary>
+    /// <summary>Patrulha e visão de guarda ligadas a um <see cref="GidimAIBase"/> (ex.: <see cref="GuardVision"/>).</summary>
+    public interface IGuardBehaviour
+    {
+        /// <summary>True quando o guarda já notou a Inanna e pode partir para a luta.</summary>
+        bool CanSpot();
+        /// <summary>Chamado a cada quadro em que o inimigo não está lutando.</summary>
+        void TickPatrol();
+    }
+
     public abstract class GidimAIBase : MonoBehaviour, IStunnable
     {
         protected const float PlayerRadius = 0.35f;
@@ -47,6 +56,11 @@ namespace Inanna.Combat
         protected virtual bool InterruptedByHits => false;
         protected bool Busy => _action != null;
         protected bool ActionInterrupted { get; private set; }
+        /// <summary>Comportamento de guarda (patrulha e cone de visão). Sem ele, o inimigo vê em todas as direções.</summary>
+        public IGuardBehaviour Guard { get; set; }
+        public bool HasTarget => _hasTarget;
+        public float DetectionRange => detectionRange;
+
         protected bool CanTrackPlayer
         {
             get
@@ -57,7 +71,7 @@ namespace Inanna.Combat
                     return false;
                 }
 
-                if (!_hasTarget && PlayerDistance <= detectionRange && HasLineOfSight())
+                if (!_hasTarget && PlayerDistance <= detectionRange && HasLineOfSight() && (Guard == null || Guard.CanSpot()))
                     _hasTarget = true;
 
                 return _hasTarget;
@@ -98,6 +112,7 @@ namespace Inanna.Combat
                 if (playerObject) player = playerObject.transform;
             }
             SpawnPosition = transform.position;
+            _baseSpeed = speed;
             SpeedVariance = Random.Range(0.92f, 1.08f);
             if (agent)
             {
@@ -131,7 +146,8 @@ namespace Inanna.Combat
             if (!CanTrackPlayer)
             {
                 CancelAction();
-                ReturnToSpawn();
+                if (Guard != null) Guard.TickPatrol();
+                else ReturnToSpawn();
                 return false;
             }
             return true;
@@ -198,6 +214,19 @@ namespace Inanna.Combat
         /// <summary>Posição dos pés: o agente fica baseOffset (escalado) acima da NavMesh.</summary>
         protected Vector3 FootPosition =>
             agent ? transform.position - Vector3.up * (agent.baseOffset * transform.lossyScale.y) : transform.position;
+
+        float _baseSpeed;
+
+        /// <summary>Usado pela patrulha: anda até o ponto numa fração da velocidade normal.</summary>
+        public bool GuardMoveTo(Vector3 destination, float speedMultiplier)
+        {
+            if (agent) agent.speed = _baseSpeed * SpeedVariance * speedMultiplier;
+            return SetDestination(destination);
+        }
+
+        public void GuardStop() => StopAgent();
+
+        public void GuardFace(Vector3 direction) => FaceDirection(direction, 360f);
 
         protected void StopAgent(bool clearPath = true)
         {
