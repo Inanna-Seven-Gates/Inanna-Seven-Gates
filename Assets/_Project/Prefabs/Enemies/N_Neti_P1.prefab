@@ -324,6 +324,39 @@ MonoBehaviour:
   activationRange: 10
   stunResistance: 0.5
   saveCheckpointOnActivate: 1
+  introLines:
+  - Speaker: Neti
+    Text: "Novamente nas terras sem retorno, Rainha do C\u00e9u e da Terra? Achei que a mensagem de minha senhora tivesse a aplacado em sua \u00faltima vinda."
+  - Speaker: Inanna
+    Text: "Basta dos recados de Ereshkigal, Neti. N\u00e3o esperarei no limiar como da \u00faltima vez."
+  - Speaker: Neti
+    Text: "Intrigante... Como guardi\u00e3o dos port\u00f5es de Arali, tenho boa mem\u00f3ria para quem bate \u00e0 porta dessas terras. Depois de uma visita t\u00e3o... acalentadora, o que mudou para apresentar-se com tamanha gana esplendente?"
+  - Speaker: Neti
+    Text: "Trocou seu discurso para tentar entrar?"
+  - Speaker: Inanna
+    Text: "O mundo acima est\u00e1 morrendo, Neti. A aridez atinge a terra, a fauna definha a olhos vistos, e tudo aponta para a sombra da minha irm\u00e3 avan\u00e7ando al\u00e9m do submundo."
+  - Speaker: Inanna
+    Text: "Vim encerrar o que Ereshkigal come\u00e7ou \u2014 e n\u00e3o vou pedir permiss\u00e3o para cruzar este port\u00e3o."
+  - Speaker: Neti
+    Text: "Fazer tais acusa\u00e7\u00f5es na pr\u00f3pria soleira da Rainha dos Mortos exige mais do que discurso, Inanna. Ereshkigal ordenou que Ganzer permanecesse fechado para voc\u00ea. Se quer for\u00e7ar a passagem, mostre primeiro que aguenta o peso de quem guarda estas portas!"
+  defeatLines:
+  - Speaker: Neti
+    Text: "Hmph... Sua disposi\u00e7\u00e3o em abrir este caminho \u00e0 for\u00e7a \u00e9, de fato, ineg\u00e1vel. Mas n\u00e3o se engane, grande rainha: isto n\u00e3o \u00e9 uma derrota para mim. Voc\u00ea apenas mostrou que tem f\u00f4lego para apressar a pr\u00f3pria queda."
+  - Speaker: Inanna
+    Text: "..."
+  - Speaker: Inanna
+    Text: "Abra o port\u00e3o agora."
+  - Speaker: Neti
+    Text: "As trancas de Arali n\u00e3o obedecem \u00e0 sua pressa e muito menos ceder\u00e3o \u00e0 sua for\u00e7a. Aqui, reina a lei de Ereshkigal. Nenhum ser atravessa os sete port\u00f5es carregando o poder do mundo superior. Para cada limiar que se abrir diante de voc\u00ea, um me deve ser deixado para tr\u00e1s. Sem exce\u00e7\u00e3o. Sem retorno."
+  - Speaker: Neti
+    Text: "Para atravessar os port\u00f5es de Arali, Inanna, aceita despir-se de sua pr\u00f3pria gl\u00f3ria pe\u00e7a por pe\u00e7a?"
+  - Speaker: Inanna
+    Text: "Um me? Voc\u00ea pretende me desarmar, retirar minhas ins\u00edgnias divinas, antes mesmo de eu v\u00ea-la."
+  - Speaker: Neti
+    Text: "Eu apenas fa\u00e7o cumprir o rito das terras sem retorno."
+  - Speaker: Neti
+    Text: "Deixe sua soberania de lado neste primeiro port\u00e3o, ou d\u00ea meia-volta enquanto ainda pode. E grave isto: nos port\u00f5es adiante, mesmo em minha aus\u00eancia, as leis do submundo cobrar\u00e3o cada uma das suas ins\u00edgnias antes que alcance minha senhora."
+  defeatDialogueDelay: 1.2
   phaseThresholds:
   - 0.5
   roarRadius: 3.4

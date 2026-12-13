@@ -38,6 +38,7 @@ namespace Inanna.Player
         public static void Clear()
         {
             Owners.Clear();
+            InputLock.Clear();
             HitStop.Cancel();
             RefreshTimeScale();
         }
@@ -48,6 +49,7 @@ namespace Inanna.Player
         static void ResetOnPlay()
         {
             Owners.Clear();
+            InputLock.Clear();
             LastChangeFrame = -1;
             HitStop.Cancel();
             Time.timeScale = 1f;
@@ -59,6 +61,26 @@ namespace Inanna.Player
         {
             if (mode == LoadSceneMode.Single) Clear();
         }
+    }
+
+    /// <summary>Tira o controle da Inanna sem pausar o tempo (ex.: cutscenes). Mesma ideia de donos do PauseState.</summary>
+    public static class InputLock
+    {
+        static readonly HashSet<object> Owners = new();
+
+        public static bool IsLocked => Owners.Count > 0;
+
+        public static void Lock(object owner)
+        {
+            if (owner != null) Owners.Add(owner);
+        }
+
+        public static void Unlock(object owner)
+        {
+            if (owner != null) Owners.Remove(owner);
+        }
+
+        internal static void Clear() => Owners.Clear();
     }
 
     /// <summary>Congelamento curto de impacto. Ignorado enquanto o jogo está pausado.</summary>

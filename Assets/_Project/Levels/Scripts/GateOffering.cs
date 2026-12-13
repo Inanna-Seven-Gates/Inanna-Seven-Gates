@@ -25,6 +25,9 @@ namespace Inanna.Levels
         [SerializeField] LayerMask enemyMask = 1 << 11;
         [SerializeField] float gateSinkDuration = 1.6f;
         [SerializeField] Color glowColor = new(1f, 0.82f, 0.45f, 1f);
+        [Tooltip("Interruptores (ISwitch) que precisam estar ligados para o pedestal aceitar a entrega (ex.: a orbe da P3).")]
+        [SerializeField] MonoBehaviour[] requiredSwitches = System.Array.Empty<MonoBehaviour>();
+        [SerializeField] string lockedText = "O pedestal não responde. Falta algo no santuário.";
         [Tooltip("Falas próprias. Vazio usa o texto padrão do portão.")]
         [SerializeField] DialogueLine[] customLines;
 
@@ -36,6 +39,7 @@ namespace Inanna.Levels
         Health _playerHealth;
         bool _inRange;
         bool _guarded;
+        bool _locked;
         bool _offered;
         float _nextGuardCheck;
         GUIStyle _style;
@@ -64,12 +68,20 @@ namespace Inanna.Levels
             if (Time.time >= _nextGuardCheck)
             {
                 _nextGuardCheck = Time.time + 0.3f;
-                _guarded = EnemiesNearby();
+                _locked = !SwitchesReady();
+                _guarded = !_locked && EnemiesNearby();
             }
             if (_offeringVisual) _offeringVisual.Rotate(0f, 40f * Time.deltaTime, 0f, Space.World);
 
-            if (_inRange && !_guarded && _input && _input.InteractPressed && !PauseState.ChangedThisFrame && !DialogueBox.IsOpen)
+            if (_inRange && !_guarded && !_locked && _input && _input.InteractPressed && !PauseState.ChangedThisFrame && !DialogueBox.IsOpen)
                 DialogueBox.Show(BuildLines(), new[] { $"Deixar {MeNames[gateNumber - 1]}", "Ainda não" }, OnChoice);
+        }
+
+        bool SwitchesReady()
+        {
+            foreach (MonoBehaviour item in requiredSwitches)
+                if (item is ISwitch sw && !sw.IsActivated) return false;
+            return true;
         }
 
         bool EnemiesNearby()
@@ -89,15 +101,31 @@ namespace Inanna.Levels
             _offered = true;
             if (_progress) _progress.LoseMeAtGate(gateNumber);
             else PlayerSession.LoseMe(Me);
+            StartCoroutine(OfferingCutscene());
+        }
+
+        IEnumerator OfferingCutscene()
+        {
+            CutsceneDirector.Begin();
+            yield return CutsceneDirector.CameraTo(transform.position, 0.9f, 0.6f);
+            SpectralRemnantFx.Spawn(_player.position + Vector3.up, transform, glowColor);
+            yield return new WaitForSeconds(0.9f);
             if (_offeringVisual) _offeringVisual.gameObject.SetActive(true);
             if (_light) _light.intensity = 3f;
-            SpectralRemnantFx.Spawn(_player.position + Vector3.up, transform, glowColor);
-            StartCoroutine(OpenGate());
+            yield return new WaitForSeconds(0.9f);
+            if (gate)
+            {
+                yield return CutsceneDirector.CameraTo(gate.position, 1f, 0.85f);
+                yield return OpenGate();
+                yield return new WaitForSeconds(0.6f);
+            }
+            yield return CutsceneDirector.CameraBack(0.9f);
+            CutsceneDirector.End();
+            if (exit) exit.OpenPassage();
         }
 
         IEnumerator OpenGate()
         {
-            yield return new WaitForSeconds(0.6f);
             Camera cam = Camera.main;
             IsometricCameraFollow follow = cam ? cam.GetComponent<IsometricCameraFollow>() : null;
             if (gate)
@@ -112,7 +140,6 @@ namespace Inanna.Levels
                 }
                 SetGateOpen();
             }
-            if (exit) exit.OpenPassage();
         }
 
         void OpenImmediately()
@@ -255,11 +282,11 @@ namespace Inanna.Levels
                 fontStyle = FontStyle.Bold,
                 fontSize = Mathf.RoundToInt(Screen.height * 0.022f)
             };
-            string text = _guarded ? "Os mortos ainda vigiam este portão" : $"E  —  Deixar {MeNames[gateNumber - 1]}";
+            string text = _locked ? lockedText : _guarded ? "Os mortos ainda vigiam este portão" : $"E  —  Deixar {MeNames[gateNumber - 1]}";
             var rect = new Rect(screen.x - 220f, Screen.height - screen.y - 18f, 440f, 36f);
             _style.normal.textColor = Color.black;
             GUI.Label(new Rect(rect.x + 1.5f, rect.y + 1.5f, rect.width, rect.height), text, _style);
-            _style.normal.textColor = _guarded ? new Color(0.75f, 0.75f, 0.8f, 1f) : new Color(1f, 0.9f, 0.6f, 1f);
+            _style.normal.textColor = _guarded || _locked ? new Color(0.75f, 0.75f, 0.8f, 1f) : new Color(1f, 0.9f, 0.6f, 1f);
             GUI.Label(rect, text, _style);
         }
 
