@@ -101,15 +101,31 @@ namespace Inanna.Levels
             _offered = true;
             if (_progress) _progress.LoseMeAtGate(gateNumber);
             else PlayerSession.LoseMe(Me);
+            StartCoroutine(OfferingCutscene());
+        }
+
+        IEnumerator OfferingCutscene()
+        {
+            CutsceneDirector.Begin();
+            yield return CutsceneDirector.CameraTo(transform.position, 0.9f, 0.6f);
+            SpectralRemnantFx.Spawn(_player.position + Vector3.up, transform, glowColor);
+            yield return new WaitForSeconds(0.9f);
             if (_offeringVisual) _offeringVisual.gameObject.SetActive(true);
             if (_light) _light.intensity = 3f;
-            SpectralRemnantFx.Spawn(_player.position + Vector3.up, transform, glowColor);
-            StartCoroutine(OpenGate());
+            yield return new WaitForSeconds(0.9f);
+            if (gate)
+            {
+                yield return CutsceneDirector.CameraTo(gate.position, 1f, 0.85f);
+                yield return OpenGate();
+                yield return new WaitForSeconds(0.6f);
+            }
+            yield return CutsceneDirector.CameraBack(0.9f);
+            CutsceneDirector.End();
+            if (exit) exit.OpenPassage();
         }
 
         IEnumerator OpenGate()
         {
-            yield return new WaitForSeconds(0.6f);
             Camera cam = Camera.main;
             IsometricCameraFollow follow = cam ? cam.GetComponent<IsometricCameraFollow>() : null;
             if (gate)
@@ -124,7 +140,6 @@ namespace Inanna.Levels
                 }
                 SetGateOpen();
             }
-            if (exit) exit.OpenPassage();
         }
 
         void OpenImmediately()
