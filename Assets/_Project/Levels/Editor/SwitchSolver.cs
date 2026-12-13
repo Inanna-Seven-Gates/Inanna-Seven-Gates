@@ -14,7 +14,7 @@ namespace Inanna.Levels.EditorTools
         /// <summary>Tenta destravar algo a partir da área já alcançada. True se mudou alguma coisa na cena.</summary>
         public static bool TryProgress(TraversalGrid grid, Reachability reach, TraversalSettings settings, TraversalReport report)
         {
-            bool changed = CollectReachableKeys(grid, reach, report) || TryActivateRangedSwitch(grid, reach, settings, report);
+            bool changed = CollectReachableKeys(grid, reach, report) || ClearReachedRooms(grid, reach, report) || TryActivateRangedSwitch(grid, reach, settings, report);
             if (changed) EvaluateSwitchGates(report);
             return changed;
         }
@@ -50,12 +50,35 @@ namespace Inanna.Levels.EditorTools
             foreach (var key in Object.FindObjectsByType<KeyPickup>(FindObjectsSortMode.None))
             {
                 if (key.IsActivated) continue;
-                if (!grid.WalkableCellsAround(key.transform.position, KeyPickupRadius).Any(reach.IsReached)) continue;
+                // Mesmo andar da chave (fase com andares empilhados).
+                var keyPosition = key.transform.position;
+                if (!grid.WalkableCellsAround(keyPosition, KeyPickupRadius).Any(c => reach.IsReached(c) && Mathf.Abs(grid.FeetPosition(c).y - keyPosition.y) < 2.5f)) continue;
                 key.SetActivatedImmediate(true);
                 report.AddStep($"Chave '{key.KeyName}' pega (alcançável).");
                 collected = true;
             }
             return collected;
+        }
+
+        /// <summary>
+        /// Sala de combate alcançada conta como vencida (o validador assume que o jogador derrota os inimigos):
+        /// liga os interruptores dela, como os braseiros da P3.
+        /// </summary>
+        static bool ClearReachedRooms(TraversalGrid grid, Reachability reach, TraversalReport report)
+        {
+            bool changed = false;
+            foreach (var roomSwitch in Object.FindObjectsByType<RoomClearSwitch>(FindObjectsSortMode.None).OrderBy(s => s.name))
+            {
+                if (roomSwitch.IsActivated || !roomSwitch.Room) continue;
+                var trigger = roomSwitch.Room.TriggerBounds;
+                float radius = Mathf.Max(trigger.extents.x, trigger.extents.z);
+                bool reached = grid.WalkableCellsAround(trigger.center, radius).Any(c => reach.IsReached(c) && trigger.Contains(grid.FeetPosition(c) + Vector3.up * 0.5f));
+                if (!reached) continue;
+                roomSwitch.SetActivatedImmediate(true);
+                report.AddStep($"Sala '{roomSwitch.Room.name}' vencida: '{roomSwitch.name}' ligou.");
+                changed = true;
+            }
+            return changed;
         }
 
         static bool TryActivateRangedSwitch(TraversalGrid grid, Reachability reach, TraversalSettings settings, TraversalReport report)

@@ -16,6 +16,10 @@ namespace Inanna.Levels.EditorTools
         /// <summary>Folga para a grade e a espessura da parede na checagem de "a sala fecha".</summary>
         const float LeakMargin = 1f;
 
+        /// <summary>Faixa de altura da sala: os pés podem ficar até 2 m abaixo do trigger (o corpo da Inanna ainda toca nele, ex.: fosso dentro da sala) e até 0,5 m antes do topo dele.</summary>
+        const float FloorBandBottom = 2f;
+        const float FloorBandTop = 0.5f;
+
         public static void Check(TraversalGrid grid, IReadOnlyList<Vector3> routePath, TraversalSettings settings, TraversalReport report)
         {
             foreach (var room in Object.FindObjectsByType<CombatRoom>(FindObjectsSortMode.None).OrderBy(r => r.name))
@@ -61,13 +65,13 @@ namespace Inanna.Levels.EditorTools
 
                 var roomBounds = room.RoomBounds;
                 Vector3? leak = reach.ReachedCells.Select(grid.FeetPosition)
-                    .Where(feet => !TraversalQueries.ContainsHorizontally(roomBounds, feet, LeakMargin))
+                    .Where(feet => !FeetInRoom(roomBounds, feet, LeakMargin))
                     .Select(feet => (Vector3?)feet)
                     .FirstOrDefault();
                 bool leaks = leak.HasValue;
                 if (leaks)
                 {
-                    report.AddFailure($"'{room.name}' não fecha: com as passagens trancadas dá para sair por ({leak.Value.x:0.0}, {leak.Value.z:0.0}).");
+                    report.AddFailure($"'{room.name}' não fecha: com as passagens trancadas dá para sair por ({leak.Value.x:0.0}, {leak.Value.y:0.0}, {leak.Value.z:0.0}).");
                     report.FailurePoint ??= leak;
                 }
 
@@ -119,10 +123,21 @@ namespace Inanna.Levels.EditorTools
                 .Where(health => health.gameObject.layer == enemyLayer)
                 .Select(health => health.transform);
             return markers.Concat(living)
-                .Where(t => TraversalQueries.ContainsHorizontally(roomBounds, t.position, 0f))
+                .Where(t => TraversalQueries.ContainsHorizontally(roomBounds, t.position, 0f) && InFloorBand(roomBounds, t.position.y, roomBounds.max.y))
                 .Distinct()
                 .ToList();
         }
+
+        /// <summary>
+        /// Pés dentro da sala, também na altura: em fase com andares empilhados, o andar de cima ou de baixo
+        /// no mesmo ponto do mapa não é esta sala.
+        /// </summary>
+        static bool FeetInRoom(Bounds room, Vector3 feet, float margin)
+        {
+            return TraversalQueries.ContainsHorizontally(room, feet, margin) && InFloorBand(room, feet.y, room.max.y - FloorBandTop);
+        }
+
+        static bool InFloorBand(Bounds room, float y, float top) => y >= room.min.y - FloorBandBottom && y <= top;
 
         /// <summary>
         /// Onde a rota entra no trigger: é dali que o jogador fica trancado. Sala fora da rota (opcional):
@@ -134,8 +149,10 @@ namespace Inanna.Levels.EditorTools
             var trigger = room.TriggerBounds;
             foreach (var point in routePath)
             {
-                if (!TraversalQueries.ContainsHorizontally(trigger, point, 0f)) continue;
-                entry = grid.WalkableCellsAround(point, 0.5f).DefaultIfEmpty(-1).First();
+                if (!FeetInRoom(trigger, point, 0f)) continue;
+                entry = grid.WalkableCellsAround(point, 0.5f)
+                    .OrderBy(cell => Mathf.Abs(grid.FeetPosition(cell).y - point.y))
+                    .DefaultIfEmpty(-1).First();
                 if (entry != -1) return true;
             }
 

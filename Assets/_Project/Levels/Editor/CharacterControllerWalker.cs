@@ -37,17 +37,13 @@ namespace Inanna.Levels.EditorTools
                 Physics.SyncTransforms();
                 PlaceFeetAt(controller, path[0]);
 
-                for (int i = PathSampling; ; i += PathSampling)
+                foreach (var (target, dash) in Targets(path))
                 {
-                    var target = path[Mathf.Min(i, path.Count - 1)];
-                    if (!WalkTo(controller, target))
-                    {
-                        var stuckAt = Feet(controller);
-                        report.AddFailure($"O CharacterController travou em ({stuckAt.x:0.0}, {stuckAt.y:0.0}, {stuckAt.z:0.0}) indo para ({target.x:0.0}, {target.z:0.0}).");
-                        report.FailurePoint = stuckAt;
-                        return false;
-                    }
-                    if (i >= path.Count - 1) break;
+                    if (dash ? DashTo(controller, target) : WalkTo(controller, target)) continue;
+                    var stuckAt = Feet(controller);
+                    report.AddFailure($"O CharacterController travou em ({stuckAt.x:0.0}, {stuckAt.y:0.0}, {stuckAt.z:0.0}) indo para ({target.x:0.0}, {target.z:0.0}){(dash ? " num salto com dash" : "")}.");
+                    report.FailurePoint = stuckAt;
+                    return false;
                 }
 
                 report.AddStep("Caminhada real: a Inanna andou a rota inteira com o CharacterController.");
@@ -61,6 +57,50 @@ namespace Inanna.Levels.EditorTools
                 controller.enabled = true;
                 Physics.SyncTransforms();
             }
+        }
+
+        /// <summary>Trecho longo na mesma altura = a grade saltou um vão com o dash.</summary>
+        public static bool IsDashJump(Vector3 from, Vector3 to, float stepHeight)
+        {
+            float dx = to.x - from.x, dz = to.z - from.z;
+            return dx * dx + dz * dz > 0.75f * 0.75f && Mathf.Abs(to.y - from.y) <= stepHeight;
+        }
+
+        /// <summary>Pontos a visitar: um a cada <see cref="PathSampling"/>, e sempre a decolagem e o pouso de cada salto.</summary>
+        static IEnumerable<(Vector3 target, bool dash)> Targets(IReadOnlyList<Vector3> path)
+        {
+            for (int j = 1; j < path.Count; j++)
+            {
+                if (IsDashJump(path[j - 1], path[j], 0.3f))
+                {
+                    yield return (path[j - 1], false);
+                    yield return (path[j], true);
+                }
+                else if (j % PathSampling == 0 || j == path.Count - 1)
+                {
+                    yield return (path[j], false);
+                }
+            }
+        }
+
+        /// <summary>Dash: atravessa o vão em linha reta, sem gravidade, como o PlayerDash faz.</summary>
+        static bool DashTo(CharacterController controller, Vector3 target)
+        {
+            for (int step = 0; step < MaxStepsPerTarget; step++)
+            {
+                var delta = target - Feet(controller);
+                delta.y = 0f;
+                float distance = delta.magnitude;
+                if (distance <= ArrivalTolerance)
+                {
+                    controller.Move(Vector3.down * FallPerStep); // assenta no chão do pouso
+                    return true;
+                }
+                var before = Feet(controller);
+                controller.Move(delta / distance * Mathf.Min(StepLength, distance));
+                if ((Feet(controller) - before).sqrMagnitude < 0.0001f) return false; // bateu em algo no ar
+            }
+            return false;
         }
 
         static bool WalkTo(CharacterController controller, Vector3 target)

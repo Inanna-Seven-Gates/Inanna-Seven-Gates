@@ -31,6 +31,8 @@ namespace Inanna.Levels.EditorTools
             var snapshot = SceneStateSnapshot.Capture();
             try
             {
+                // Estado do começo do jogo: o Awake de cada SwitchGate tranca o que ainda não abriu.
+                foreach (var gate in Object.FindObjectsByType<SwitchGate>(FindObjectsSortMode.None)) gate.EvaluateImmediate();
                 var grid = new TraversalGrid(LevelBounds(settings), settings);
                 grid.Rebuild();
                 SolveRoute(route, settings, grid, report);
@@ -103,6 +105,7 @@ namespace Inanna.Levels.EditorTools
             }
 
             ReportOneWayDrops(report, settings);
+            ReportDashJumps(report, settings);
             CheckForTraps(grid, startCell, current, report);
             float length = report.PathLength;
             report.AddStep($"Rota: {length:0} m, cerca de {length / settings.MoveSpeed:0} s só andando a {settings.MoveSpeed:0.#} m/s (sem lutas).");
@@ -139,6 +142,22 @@ namespace Inanna.Levels.EditorTools
                 if (drop <= settings.StepHeight) continue;
                 var at = report.Path[i];
                 report.AddStep($"Queda sem volta de {drop:0.0} m em ({at.x:0.0}, {at.z:0.0}). Confira se é intencional.");
+            }
+        }
+
+        /// <summary>Saltos com dash na rota (trecho longo na mesma altura). Avisa os que passam de 70% do alcance.</summary>
+        static void ReportDashJumps(TraversalReport report, TraversalSettings settings)
+        {
+            float comfortable = settings.DashReach * settings.ComfortableReachRatio;
+            for (int i = 1; i < report.Path.Count; i++)
+            {
+                var a = report.Path[i - 1];
+                var b = report.Path[i];
+                float distance = TraversalQueries.HorizontalDistance(a, b);
+                if (!CharacterControllerWalker.IsDashJump(a, b, settings.StepHeight)) continue;
+                report.AddStep($"Salto com dash de {distance:0.0} m em ({b.x:0.0}, {b.z:0.0}).");
+                if (distance > comfortable)
+                    report.AddWarning($"Salto com dash de {distance:0.0} m em ({b.x:0.0}, {b.z:0.0}) passa de 70% do alcance do dash ({comfortable:0.0} m): pouca folga.");
             }
         }
 
