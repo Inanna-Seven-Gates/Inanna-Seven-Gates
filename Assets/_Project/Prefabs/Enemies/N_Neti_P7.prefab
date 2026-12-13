@@ -1,5 +1,95 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7446282720368074784
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8405448603650202050}
+  - component: {fileID: 7498429034449738152}
+  - component: {fileID: 7727436405861765461}
+  m_Layer: 11
+  m_Name: StaffGreybox
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8405448603650202050
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7446282720368074784}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.5, y: 0.05, z: 0.3}
+  m_LocalScale: {x: 0.06, y: 1.15, z: 0.06}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6915128324617933921}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &7498429034449738152
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7446282720368074784}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &7727436405861765461
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7446282720368074784}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 68952e3c67724024940d8c7a85b7db1e, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &8670755107752783299
 GameObject:
   m_ObjectHideFlags: 0
@@ -18,6 +108,7 @@ GameObject:
   - component: {fileID: 364103549828212538}
   - component: {fileID: 234712729549209827}
   - component: {fileID: 4920963239225294025}
+  - component: {fileID: 4892568104116272497}
   m_Layer: 11
   m_Name: N_Neti_P7
   m_TagString: Untagged
@@ -172,12 +263,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 545df4d1e50cf97449911e47f2460a26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.DropOnDeath
+  deathAnimationDuration: 0
   remnantDropChance: 1
   spawnSpectralFx: 1
   fxColor: {r: 0.45, g: 1, b: 0.8, a: 1}
   fxHeight: 1
   keepBody: 1
-
 --- !u!195 &364103549828212538
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -197,10 +288,9 @@ NavMeshAgent:
   m_AutoBraking: 1
   m_AutoRepath: 1
   m_Height: 2.2
-  m_BaseOffset: 1.0
+  m_BaseOffset: 1
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
-
 --- !u!114 &234712729549209827
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -223,14 +313,24 @@ MonoBehaviour:
   obstructionMask:
     serializedVersion: 2
     m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   bossName: Neti
-  bossTitle: Senhor dos Sete Portões
+  bossTitle: "Senhor dos Sete Port\xF5es"
   moveSpeed: 4.3
   activationRange: 10
   stunResistance: 0.3
+  saveCheckpointOnActivate: 1
   phaseThresholds:
   - 0.66
   - 0.33
+  roarRadius: 3.4
+  roarTelegraph: 0.8
+  roarDamage: 10
+  roarKnockback: 8
   errantePrefab: {fileID: 790112091702457851, guid: 40b7b54def9346f43885d4730a96fe30, type: 3}
   guerreiroPrefab: {fileID: 790112091702457851, guid: beb79c509a833c049bf3125cb66f0fc5, type: 3}
   arqueiroPrefab: {fileID: 790112091702457851, guid: 1b3e5ed2b44d4a80b9dc3dfc7c293e52, type: 3}
@@ -248,7 +348,54 @@ MonoBehaviour:
     arqueiros: 2
     baluartes: 0
     shield: 0
-
+  summonDelay: 0.9
+  shieldHint: "Neti est\xE1 protegido enquanto os invocados viverem."
+  shieldDownHint: O escudo de Neti caiu!
+  spectralColor: {r: 0.65, g: 0.4, b: 1, a: 1}
+  guardColor: {r: 0.3, g: 0.6, b: 1, a: 0.5}
+  dashLength: 5
+  dashWidth: 1
+  dashTelegraph: 0.48
+  dashDuration: 0.24
+  dashDamage: 17
+  dashChainByPhase: 020000000300000004000000
+  comboAngle: 130
+  comboRange: 2.2
+  comboFirstTelegraph: 0.42
+  comboNextTelegraph: 0.62
+  comboDamage: 14
+  finisherAngle: 220
+  finisherRange: 2.8
+  finisherDamage: 20
+  fanCountByPhase: 050000000700000009000000
+  fanSpread: 56
+  fanTelegraph: 0.5
+  spearSpeed: 13
+  spearDamage: 11
+  rainCountByPhase: 030000000500000006000000
+  burstRadius: 1.4
+  burstDelay: 0.85
+  burstInterval: 0.32
+  burstDamage: 15
+  hiddenBurstInterval: 1.4
+  lastPhaseRainInterval: 3
+  blinkWarning: 0.4
+  blinkStrikeTelegraph: 0.5
+  spinRange: 2.7
+  spinTelegraph: 0.55
+  spinDamage: 16
+  preferredDistance: 3.2
+  kiteDistance: 6.5
+  knockback: 3
+  tempoByPhase:
+  - 1
+  - 0.85
+  - 0.72
+  speedByPhase:
+  - 1
+  - 1.2
+  - 1.35
+  repositionTime: {x: 0.35, y: 0.75}
 --- !u!114 &4920963239225294025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -263,94 +410,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.EnemyHitFeedback
   hitstunDuration: 0.03
   flashDuration: 0.09
-
---- !u!1 &7446282720368074784
-GameObject:
+--- !u!114 &4892568104116272497
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8405448603650202050}
-  - component: {fileID: 7498429034449738152}
-  - component: {fileID: 7727436405861765461}
-  m_Layer: 11
-  m_Name: StaffGreybox
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8405448603650202050
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7446282720368074784}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.5, y: 0.05, z: 0.3}
-  m_LocalScale: {x: 0.06, y: 1.15, z: 0.06}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 6915128324617933921}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &7498429034449738152
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7446282720368074784}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!23 &7727436405861765461
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7446282720368074784}
+  m_GameObject: {fileID: 8670755107752783299}
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 68952e3c67724024940d8c7a85b7db1e, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d138b5db94e5be8488bdb06f97db5981, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.HealthSounds
+  damaged:
+    clips:
+    - {fileID: 8300000, guid: 3732518a6eaa2b649972ebccf7bc4f04, type: 3}
+    - {fileID: 8300000, guid: 479f27df0881eb94388d7c2bc841f3b1, type: 3}
+    - {fileID: 8300000, guid: b119c00b4d8529442baef1f3a7dff215, type: 3}
+    - {fileID: 8300000, guid: 615cd625825dc1f47952cd6f56f08859, type: 3}
+    - {fileID: 8300000, guid: 7b8dfee35a1c3d34f8ea6f3372ef84d9, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
+  died:
+    clips:
+    - {fileID: 8300000, guid: d0b96d29061175c4aba309fe9f710a4f, type: 3}
+    - {fileID: 8300000, guid: fa7a9ca8fcfa996459913707ddbc0120, type: 3}
+    - {fileID: 8300000, guid: b89efa27e5a140c40a814e4dc378411d, type: 3}
+    - {fileID: 8300000, guid: 271cfe98bd3d66c4cbd66cb6be19cbc8, type: 3}
+    - {fileID: 8300000, guid: 8d5a75f4390504a4bad9f181b912732a, type: 3}
+    volume: 0.9
+    pitch: {x: 0.94, y: 1.06}

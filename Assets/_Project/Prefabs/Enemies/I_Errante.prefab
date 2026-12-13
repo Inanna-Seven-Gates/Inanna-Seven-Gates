@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 634027072497021052}
   - component: {fileID: 7578688439259730580}
   - component: {fileID: 2483343563917509303}
+  - component: {fileID: 1676302948175112805}
   m_Layer: 11
   m_Name: I_Errante
   m_TagString: Untagged
@@ -277,6 +278,36 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.EnemyAnimationController
   animator: {fileID: 5067356099157667166}
+--- !u!114 &1676302948175112805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790112091702457851}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d138b5db94e5be8488bdb06f97db5981, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.HealthSounds
+  damaged:
+    clips:
+    - {fileID: 8300000, guid: 3732518a6eaa2b649972ebccf7bc4f04, type: 3}
+    - {fileID: 8300000, guid: 479f27df0881eb94388d7c2bc841f3b1, type: 3}
+    - {fileID: 8300000, guid: b119c00b4d8529442baef1f3a7dff215, type: 3}
+    - {fileID: 8300000, guid: 615cd625825dc1f47952cd6f56f08859, type: 3}
+    - {fileID: 8300000, guid: 7b8dfee35a1c3d34f8ea6f3372ef84d9, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
+  died:
+    clips:
+    - {fileID: 8300000, guid: d0b96d29061175c4aba309fe9f710a4f, type: 3}
+    - {fileID: 8300000, guid: fa7a9ca8fcfa996459913707ddbc0120, type: 3}
+    - {fileID: 8300000, guid: b89efa27e5a140c40a814e4dc378411d, type: 3}
+    - {fileID: 8300000, guid: 271cfe98bd3d66c4cbd66cb6be19cbc8, type: 3}
+    - {fileID: 8300000, guid: 8d5a75f4390504a4bad9f181b912732a, type: 3}
+    volume: 0.9
+    pitch: {x: 0.94, y: 1.06}
 --- !u!1001 &1673166631682117839
 PrefabInstance:
   m_ObjectHideFlags: 0

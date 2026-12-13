@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 6738421941384914692}
   - component: {fileID: 634027072497021052}
   - component: {fileID: 7578688439259730580}
+  - component: {fileID: 4323832777045450467}
   m_Layer: 11
   m_Name: I_Baluarte
   m_TagString: Untagged
@@ -194,10 +195,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 545df4d1e50cf97449911e47f2460a26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.DropOnDeath
+  deathAnimationDuration: 0
   remnantDropChance: 0.05
   spawnSpectralFx: 1
   fxColor: {r: 0.45, g: 1, b: 0.8, a: 1}
   fxHeight: 1
+  keepBody: 0
 --- !u!114 &634027072497021052
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -220,6 +223,11 @@ MonoBehaviour:
   obstructionMask:
     serializedVersion: 2
     m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 2.5
   bashDamage: 16
   quakeDamage: 14
@@ -232,6 +240,27 @@ MonoBehaviour:
   quakeHalfWidth: 0.6
   plantedDuration: 1.5
   postureCooldown: 6
+  turnSpeed: 150
+  bashWidth: 1.2
+  bashReach: 1.2
+  bashDuration: 0.25
+  bashKnockback: 6
+  bashCooldown: 1.7
+  quakeSlowMultiplier: 0.6
+  quakeSlowDuration: 2
+  quakeCooldown: 2.2
+  blockedKnockback: 3
+  plantedColor: {r: 0.3, g: 0.6, b: 1, a: 0.5}
+  chargeMinRange: 4
+  chargeMaxRange: 8
+  chargeDistance: 5.5
+  chargeTelegraph: 0.8
+  chargeDuration: 0.45
+  chargeRecovery: 0.9
+  bashWeight: 1
+  quakeWeight: 0.9
+  plantWeight: 0.6
+  chargeWeight: 1.2
 --- !u!114 &7578688439259730580
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -246,7 +275,36 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.EnemyHitFeedback
   hitstunDuration: 0.14
   flashDuration: 0.09
-
+--- !u!114 &4323832777045450467
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790112091702457851}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d138b5db94e5be8488bdb06f97db5981, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.HealthSounds
+  damaged:
+    clips:
+    - {fileID: 8300000, guid: 3732518a6eaa2b649972ebccf7bc4f04, type: 3}
+    - {fileID: 8300000, guid: 479f27df0881eb94388d7c2bc841f3b1, type: 3}
+    - {fileID: 8300000, guid: b119c00b4d8529442baef1f3a7dff215, type: 3}
+    - {fileID: 8300000, guid: 615cd625825dc1f47952cd6f56f08859, type: 3}
+    - {fileID: 8300000, guid: 7b8dfee35a1c3d34f8ea6f3372ef84d9, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
+  died:
+    clips:
+    - {fileID: 8300000, guid: d0b96d29061175c4aba309fe9f710a4f, type: 3}
+    - {fileID: 8300000, guid: fa7a9ca8fcfa996459913707ddbc0120, type: 3}
+    - {fileID: 8300000, guid: b89efa27e5a140c40a814e4dc378411d, type: 3}
+    - {fileID: 8300000, guid: 271cfe98bd3d66c4cbd66cb6be19cbc8, type: 3}
+    - {fileID: 8300000, guid: 8d5a75f4390504a4bad9f181b912732a, type: 3}
+    volume: 0.9
+    pitch: {x: 0.94, y: 1.06}
 --- !u!1 &2747989563653626752
 GameObject:
   m_ObjectHideFlags: 0

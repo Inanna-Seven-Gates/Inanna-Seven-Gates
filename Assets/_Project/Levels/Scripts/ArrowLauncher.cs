@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace Inanna.Levels
 {
@@ -40,6 +41,8 @@ namespace Inanna.Levels
         [SerializeField] Renderer warningIndicator;
         [SerializeField] Color idleColor = new Color(0.3f, 0.25f, 0.2f);
         [SerializeField] Color warningColor = new Color(1f, 0.55f, 0.1f);
+        [Tooltip("A cada rajada (ex.: som do disparo).")]
+        [SerializeField] UnityEvent onFired = new UnityEvent();
 
         MaterialPropertyBlock _block;
         Coroutine _routine;
@@ -91,6 +94,7 @@ namespace Inanna.Levels
 
         void FireVolley()
         {
+            onFired.Invoke();
             var forward = transform.forward;
             var side = transform.right;
             for (int i = 0; i < arrowsPerVolley; i++)

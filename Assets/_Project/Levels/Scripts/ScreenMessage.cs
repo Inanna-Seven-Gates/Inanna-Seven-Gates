@@ -16,6 +16,8 @@ namespace Inanna.Levels
         [SerializeField, Min(1f)] float fontSize = 46f;
         [Tooltip("Altura do texto na tela (0 = embaixo, 1 = em cima).")]
         [SerializeField, Range(0f, 1f)] float screenHeight = 0.72f;
+        [Tooltip("Som de quando o aviso aparece.")]
+        [SerializeField] Inanna.Audio.SoundEffect sound = new Inanna.Audio.SoundEffect();
 
         Canvas _canvas;
         TextMeshProUGUI _text;
@@ -28,6 +30,7 @@ namespace Inanna.Levels
             EnsureCanvas();
             if (_showing != null) StopCoroutine(_showing);
             _showing = StartCoroutine(ShowRoutine(message));
+            sound.Play2D();
         }
 
         IEnumerator ShowRoutine(string message)

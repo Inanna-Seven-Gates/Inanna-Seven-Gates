@@ -208,6 +208,8 @@ GameObject:
   - component: {fileID: 1283538243815087440}
   - component: {fileID: 5665329676496858776}
   - component: {fileID: 4031160865217016671}
+  - component: {fileID: 8724708487445634284}
+  - component: {fileID: 6319451326634068824}
   m_Layer: 10
   m_Name: Inanna
   m_TagString: Player
@@ -215,23 +217,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &4031160865217016671
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6829487937535084008}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d7bb4aa3133998e4589c16a0a530e389, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Player.PlayerHitFeedback
-  flashColor: {r: 1, g: 0.92, b: 0.92, a: 1}
-  flashDuration: 0.1
-  freezeDuration: 0.06
-  freezeTimeScale: 0.1
-  deathColor: {r: 0.35, g: 0.35, b: 0.38, a: 1}
 --- !u!4 &505571760249113489
 Transform:
   m_ObjectHideFlags: 0
@@ -346,6 +331,7 @@ MonoBehaviour:
   selectWeaponBinding: <Keyboard>/1
   selectPotionBinding: <Keyboard>/2
   usePotionBinding: <Keyboard>/r
+  useMantleBinding: <Keyboard>/q
 --- !u!114 &6170211202250388109
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -398,6 +384,10 @@ MonoBehaviour:
   health: {fileID: 8201921260441731875}
   animator: {fileID: 0}
   scriptsToDisable: []
+  screenDelay: 1.2
+  fadeDuration: 0.5
+  message: "Voc\xEA morreu."
+  continueLabel: Continuar
 --- !u!114 &8201921260441731875
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -449,6 +439,7 @@ MonoBehaviour:
   stunRadius: 4.5
   stunDuration: 3.5
   stunCooldown: 8
+  ambushGraceTime: 2
   arcAngle: 120
   knockback: 6
   windup: 0.08
@@ -563,7 +554,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d215d9c395bd5e46a241018bcf59861, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameLoader
-  player: {fileID: 505571760249113489}
+  checkpointScenePattern: ^P\d
 --- !u!114 &8974707298976521782
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -624,6 +615,8 @@ MonoBehaviour:
   input: {fileID: 0}
   initialMaxHealth: 100
   maxHealthAfterCrown: 75
+  healthGrowthPerGate: 0.15
+  healthRoundingStep: 5
   chestplateDamageMultiplier: 0.8
   regenerationDelay: 4
   regenerationPerSecond: 2
@@ -631,6 +624,7 @@ MonoBehaviour:
   mantleDuration: 6
   mantleCooldown: 18
   mantleAmbushDamageMultiplier: 1.5
+  mantleOpacity: 0.35
   crownVisual: {fileID: 0}
   necklaceVisual: {fileID: 0}
   ringVisual: {fileID: 0}
@@ -639,7 +633,6 @@ MonoBehaviour:
   scepterVisual: {fileID: 0}
   mantleVisual: {fileID: 0}
   gateNumber: 0
-
 --- !u!114 &1283538243815087440
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -672,3 +665,118 @@ MonoBehaviour:
   progress: {fileID: 0}
   inventory: {fileID: 0}
   thrower: {fileID: 0}
+  orbSize: 200
+  slotSize: 104
+  slotGap: 14
+  screenMargin: 28
+  healthColor: {r: 0.78, g: 0.06, b: 0.08, a: 1}
+  healthTrailColor: {r: 1, g: 0.82, b: 0.7, a: 0.6}
+  orbBackColor: {r: 0.09, g: 0.02, b: 0.025, a: 0.92}
+--- !u!114 &4031160865217016671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6829487937535084008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7bb4aa3133998e4589c16a0a530e389, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Player.PlayerHitFeedback
+  flashColor: {r: 1, g: 0.92, b: 0.92, a: 1}
+  flashDuration: 0.1
+  freezeDuration: 0.06
+  freezeTimeScale: 0.1
+  deathColor: {r: 0.35, g: 0.35, b: 0.38, a: 1}
+--- !u!114 &8724708487445634284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6829487937535084008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d138b5db94e5be8488bdb06f97db5981, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.HealthSounds
+  damaged:
+    clips:
+    - {fileID: 8300000, guid: bd21d44249149434d9909d1e79cacc9b, type: 3}
+    - {fileID: 8300000, guid: 5d7978fe7284cd148a3ea50153cb9e06, type: 3}
+    - {fileID: 8300000, guid: ca22097d705b9244daaa2394b114d895, type: 3}
+    - {fileID: 8300000, guid: e7db58ca0beb5964e9b6cab945e03c19, type: 3}
+    - {fileID: 8300000, guid: 8a1455d0273bce04894fcb9368e22d6c, type: 3}
+    volume: 0.8
+    pitch: {x: 0.94, y: 1.06}
+  died:
+    clips:
+    - {fileID: 8300000, guid: 20880438dbcc79b48a664e7b5dce241b, type: 3}
+    - {fileID: 8300000, guid: 26af73c73685ac344acfadf0650f6588, type: 3}
+    - {fileID: 8300000, guid: dda03b7454e5c044a85e99199ba0c9bd, type: 3}
+    - {fileID: 8300000, guid: 05070482b2d8194438cf3eca5dae0274, type: 3}
+    - {fileID: 8300000, guid: c6454d29fa6560f498196da65d24a5a5, type: 3}
+    volume: 1
+    pitch: {x: 0.94, y: 1.06}
+--- !u!114 &6319451326634068824
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6829487937535084008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d64d3f1109b7a8e418eaecc0e6ebf09f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.PlayerActionSounds
+  melee: {fileID: 3440927310675080487}
+  dash: {fileID: 1275669383093325364}
+  gihar: {fileID: 7718970741047992102}
+  controller: {fileID: 3067443406120619417}
+  swing:
+    clips:
+    - {fileID: 8300000, guid: 3e940d3a528031c4f9e5060f9368ea12, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
+  areaStun:
+    clips:
+    - {fileID: 8300000, guid: 43bb6b08513ec434992a92a4f8aa0f32, type: 3}
+    - {fileID: 8300000, guid: 4d856c5d7490c804f8ec154910a95aa2, type: 3}
+    - {fileID: 8300000, guid: eab1dfccf58cacf4081eea9bdc6a561b, type: 3}
+    - {fileID: 8300000, guid: f7d01886cfb5c47498d0a07e025b9edb, type: 3}
+    - {fileID: 8300000, guid: 4d9643e90dd11a849b9cd7d41884102d, type: 3}
+    volume: 0.9
+    pitch: {x: 0.94, y: 1.06}
+  dashSound:
+    clips:
+    - {fileID: 8300000, guid: 5fc62742cbe72904786e6ab235e94fdd, type: 3}
+    - {fileID: 8300000, guid: 5644f91bbd5504348bc4ac4492257551, type: 3}
+    - {fileID: 8300000, guid: 5a7b49f7fa4b3f948ab2d71ed53755de, type: 3}
+    - {fileID: 8300000, guid: 0c2c14a20ef39ed429e30851dfe93ef5, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
+  giharThrow:
+    clips:
+    - {fileID: 8300000, guid: e95dfb0a3aee8794a89373694e6f2d48, type: 3}
+    - {fileID: 8300000, guid: 2803345ef99728d46bb07bfac0d91f6d, type: 3}
+    - {fileID: 8300000, guid: bf24d704669fe224eb5a88142501c1a4, type: 3}
+    volume: 0.6
+    pitch: {x: 0.94, y: 1.06}
+  giharCatch:
+    clips:
+    - {fileID: 8300000, guid: 1991a00268a3ad348a13a01ca52f1fcd, type: 3}
+    volume: 0.6
+    pitch: {x: 0.94, y: 1.06}
+  footstep:
+    clips:
+    - {fileID: 8300000, guid: f8a263f8cd6d0274db9f60c1bdd23817, type: 3}
+    - {fileID: 8300000, guid: f18fd9fb187c8cb4191de41498c009f1, type: 3}
+    - {fileID: 8300000, guid: 50ad7fc9f31fc7444bfa6192f988aa0c, type: 3}
+    - {fileID: 8300000, guid: 91ef17aec92e330409712701b7d40ab3, type: 3}
+    - {fileID: 8300000, guid: 9efcb3c247e16df43b9c4ada51c04402, type: 3}
+    volume: 0.35
+    pitch: {x: 0.94, y: 1.06}
+  stepDistance: 2.2
+  minStepSpeed: 1
