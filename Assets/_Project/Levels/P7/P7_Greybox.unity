@@ -362,6 +362,7 @@ GameObject:
   m_Component:
   - component: {fileID: 24198461}
   - component: {fileID: 24198462}
+  - component: {fileID: 24198463}
   m_Layer: 0
   m_Name: Portao_Arena_Torre
   m_TagString: Untagged
@@ -402,6 +403,34 @@ MonoBehaviour:
   openHeight: -1.6
   moveDuration: 0.4
   startLocked: 0
+--- !u!114 &24198463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 24198460}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5471fe04fe4b4cb4bb3fa7209f522a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.LockSounds
+  locked:
+    clips:
+    - {fileID: 8300000, guid: 5c09908337d46134d9dc449747ba4d39, type: 3}
+    - {fileID: 8300000, guid: 9de7a8f08c5878d4baac1766754df2f2, type: 3}
+    - {fileID: 8300000, guid: 009afe083b8f4aa4fa0390f33d685e85, type: 3}
+    - {fileID: 8300000, guid: ee3f382cd4906f94c8f844a30c55cd3c, type: 3}
+    - {fileID: 8300000, guid: 927d7cc36904de74082130d9a4ffebf1, type: 3}
+    volume: 0.8
+    pitch: {x: 0.94, y: 1.06}
+  unlocked:
+    clips:
+    - {fileID: 8300000, guid: 1f94777e2267c0e4db632f3cc8253349, type: 3}
+    - {fileID: 8300000, guid: 050bc75bc93ea234e9f5d0c0714c8b7a, type: 3}
+    - {fileID: 8300000, guid: 57fff9076a152eb41a98f219648e378d, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
 --- !u!1 &28164898
 GameObject:
   m_ObjectHideFlags: 0
@@ -1777,6 +1806,7 @@ GameObject:
   m_Component:
   - component: {fileID: 90965089}
   - component: {fileID: 90965090}
+  - component: {fileID: 90965091}
   m_Layer: 0
   m_Name: Portao_Sala4_Sul
   m_TagString: Untagged
@@ -1817,6 +1847,34 @@ MonoBehaviour:
   openHeight: -1.6
   moveDuration: 0.4
   startLocked: 0
+--- !u!114 &90965091
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 90965088}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5471fe04fe4b4cb4bb3fa7209f522a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.LockSounds
+  locked:
+    clips:
+    - {fileID: 8300000, guid: 5c09908337d46134d9dc449747ba4d39, type: 3}
+    - {fileID: 8300000, guid: 9de7a8f08c5878d4baac1766754df2f2, type: 3}
+    - {fileID: 8300000, guid: 009afe083b8f4aa4fa0390f33d685e85, type: 3}
+    - {fileID: 8300000, guid: ee3f382cd4906f94c8f844a30c55cd3c, type: 3}
+    - {fileID: 8300000, guid: 927d7cc36904de74082130d9a4ffebf1, type: 3}
+    volume: 0.8
+    pitch: {x: 0.94, y: 1.06}
+  unlocked:
+    clips:
+    - {fileID: 8300000, guid: 1f94777e2267c0e4db632f3cc8253349, type: 3}
+    - {fileID: 8300000, guid: 050bc75bc93ea234e9f5d0c0714c8b7a, type: 3}
+    - {fileID: 8300000, guid: 57fff9076a152eb41a98f219648e378d, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
 --- !u!1 &98142265
 GameObject:
   m_ObjectHideFlags: 0
@@ -4010,6 +4068,7 @@ GameObject:
   m_Component:
   - component: {fileID: 137200791}
   - component: {fileID: 137200792}
+  - component: {fileID: 137200793}
   m_Layer: 0
   m_Name: Portao_Sala3_TorreNO
   m_TagString: Untagged
@@ -4050,6 +4109,34 @@ MonoBehaviour:
   openHeight: -1.6
   moveDuration: 0.4
   startLocked: 0
+--- !u!114 &137200793
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 137200790}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5471fe04fe4b4cb4bb3fa7209f522a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.LockSounds
+  locked:
+    clips:
+    - {fileID: 8300000, guid: 5c09908337d46134d9dc449747ba4d39, type: 3}
+    - {fileID: 8300000, guid: 9de7a8f08c5878d4baac1766754df2f2, type: 3}
+    - {fileID: 8300000, guid: 009afe083b8f4aa4fa0390f33d685e85, type: 3}
+    - {fileID: 8300000, guid: ee3f382cd4906f94c8f844a30c55cd3c, type: 3}
+    - {fileID: 8300000, guid: 927d7cc36904de74082130d9a4ffebf1, type: 3}
+    volume: 0.8
+    pitch: {x: 0.94, y: 1.06}
+  unlocked:
+    clips:
+    - {fileID: 8300000, guid: 1f94777e2267c0e4db632f3cc8253349, type: 3}
+    - {fileID: 8300000, guid: 050bc75bc93ea234e9f5d0c0714c8b7a, type: 3}
+    - {fileID: 8300000, guid: 57fff9076a152eb41a98f219648e378d, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
 --- !u!1 &139782612
 GameObject:
   m_ObjectHideFlags: 0
@@ -4675,6 +4762,7 @@ Transform:
   - {fileID: 1933493372}
   - {fileID: 933827579}
   - {fileID: 433213453}
+  - {fileID: 402645849}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &165435720
@@ -5300,6 +5388,7 @@ GameObject:
   m_Component:
   - component: {fileID: 209357236}
   - component: {fileID: 209357237}
+  - component: {fileID: 209357238}
   m_Layer: 0
   m_Name: Portao_Sala5_Norte
   m_TagString: Untagged
@@ -5340,6 +5429,34 @@ MonoBehaviour:
   openHeight: -1.6
   moveDuration: 0.4
   startLocked: 0
+--- !u!114 &209357238
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 209357235}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5471fe04fe4b4cb4bb3fa7209f522a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.LockSounds
+  locked:
+    clips:
+    - {fileID: 8300000, guid: 5c09908337d46134d9dc449747ba4d39, type: 3}
+    - {fileID: 8300000, guid: 9de7a8f08c5878d4baac1766754df2f2, type: 3}
+    - {fileID: 8300000, guid: 009afe083b8f4aa4fa0390f33d685e85, type: 3}
+    - {fileID: 8300000, guid: ee3f382cd4906f94c8f844a30c55cd3c, type: 3}
+    - {fileID: 8300000, guid: 927d7cc36904de74082130d9a4ffebf1, type: 3}
+    volume: 0.8
+    pitch: {x: 0.94, y: 1.06}
+  unlocked:
+    clips:
+    - {fileID: 8300000, guid: 1f94777e2267c0e4db632f3cc8253349, type: 3}
+    - {fileID: 8300000, guid: 050bc75bc93ea234e9f5d0c0714c8b7a, type: 3}
+    - {fileID: 8300000, guid: 57fff9076a152eb41a98f219648e378d, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
 --- !u!1 &210262663
 GameObject:
   m_ObjectHideFlags: 0
@@ -8542,10 +8659,34 @@ MonoBehaviour:
       m_Calls: []
   onLocked:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 402645850}
+        m_TargetAssemblyTypeName: Inanna.Audio.MusicPlayer, Assembly-CSharp
+        m_MethodName: PlayCombat
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onCleared:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 402645850}
+        m_TargetAssemblyTypeName: Inanna.Audio.MusicPlayer, Assembly-CSharp
+        m_MethodName: PlayExplore
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!65 &401093939
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -8567,6 +8708,55 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 10.5, y: 4, z: 10}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &402645848
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 402645849}
+  - component: {fileID: 402645850}
+  m_Layer: 0
+  m_Name: Musica
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &402645849
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 402645848}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 161069142}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &402645850
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 402645848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9cec17c8e22c1b49af57df2e8767c04, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.MusicPlayer
+  explore: {fileID: 8300000, guid: 5546952f018170940a1f6fd6fe9a7646, type: 3}
+  combat: {fileID: 8300000, guid: 7af319a444bc53042bcb1e566dae7187, type: 3}
+  boss: {fileID: 8300000, guid: 4cabfb3d96cc56949a22decb1db808c7, type: 3}
+  volume: 0.3
+  fadeSeconds: 1.5
 --- !u!1 &411479618
 GameObject:
   m_ObjectHideFlags: 0
@@ -9408,6 +9598,7 @@ GameObject:
   m_Component:
   - component: {fileID: 443621210}
   - component: {fileID: 443621211}
+  - component: {fileID: 443621212}
   m_Layer: 0
   m_Name: Portao_Sala2_Norte
   m_TagString: Untagged
@@ -9448,6 +9639,34 @@ MonoBehaviour:
   openHeight: -1.6
   moveDuration: 0.4
   startLocked: 0
+--- !u!114 &443621212
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 443621209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5471fe04fe4b4cb4bb3fa7209f522a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.LockSounds
+  locked:
+    clips:
+    - {fileID: 8300000, guid: 5c09908337d46134d9dc449747ba4d39, type: 3}
+    - {fileID: 8300000, guid: 9de7a8f08c5878d4baac1766754df2f2, type: 3}
+    - {fileID: 8300000, guid: 009afe083b8f4aa4fa0390f33d685e85, type: 3}
+    - {fileID: 8300000, guid: ee3f382cd4906f94c8f844a30c55cd3c, type: 3}
+    - {fileID: 8300000, guid: 927d7cc36904de74082130d9a4ffebf1, type: 3}
+    volume: 0.8
+    pitch: {x: 0.94, y: 1.06}
+  unlocked:
+    clips:
+    - {fileID: 8300000, guid: 1f94777e2267c0e4db632f3cc8253349, type: 3}
+    - {fileID: 8300000, guid: 050bc75bc93ea234e9f5d0c0714c8b7a, type: 3}
+    - {fileID: 8300000, guid: 57fff9076a152eb41a98f219648e378d, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
 --- !u!1 &450042287
 GameObject:
   m_ObjectHideFlags: 0
@@ -14455,6 +14674,7 @@ GameObject:
   m_Component:
   - component: {fileID: 711752795}
   - component: {fileID: 711752796}
+  - component: {fileID: 711752797}
   m_Layer: 0
   m_Name: Portao_Sala4_Oeste
   m_TagString: Untagged
@@ -14495,6 +14715,34 @@ MonoBehaviour:
   openHeight: -1.6
   moveDuration: 0.4
   startLocked: 0
+--- !u!114 &711752797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 711752794}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5471fe04fe4b4cb4bb3fa7209f522a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.LockSounds
+  locked:
+    clips:
+    - {fileID: 8300000, guid: 5c09908337d46134d9dc449747ba4d39, type: 3}
+    - {fileID: 8300000, guid: 9de7a8f08c5878d4baac1766754df2f2, type: 3}
+    - {fileID: 8300000, guid: 009afe083b8f4aa4fa0390f33d685e85, type: 3}
+    - {fileID: 8300000, guid: ee3f382cd4906f94c8f844a30c55cd3c, type: 3}
+    - {fileID: 8300000, guid: 927d7cc36904de74082130d9a4ffebf1, type: 3}
+    volume: 0.8
+    pitch: {x: 0.94, y: 1.06}
+  unlocked:
+    clips:
+    - {fileID: 8300000, guid: 1f94777e2267c0e4db632f3cc8253349, type: 3}
+    - {fileID: 8300000, guid: 050bc75bc93ea234e9f5d0c0714c8b7a, type: 3}
+    - {fileID: 8300000, guid: 57fff9076a152eb41a98f219648e378d, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
 --- !u!1 &720162553
 GameObject:
   m_ObjectHideFlags: 0
@@ -22445,10 +22693,34 @@ MonoBehaviour:
       m_Calls: []
   onLocked:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 402645850}
+        m_TargetAssemblyTypeName: Inanna.Audio.MusicPlayer, Assembly-CSharp
+        m_MethodName: PlayCombat
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onCleared:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 402645850}
+        m_TargetAssemblyTypeName: Inanna.Audio.MusicPlayer, Assembly-CSharp
+        m_MethodName: PlayExplore
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!65 &1131843035
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -23487,6 +23759,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1195179488}
   - component: {fileID: 1195179487}
+  - component: {fileID: 1195179489}
   m_Layer: 0
   m_Name: Porta_Atalho (abre pelo lado da Sala_D)
   m_TagString: Untagged
@@ -23527,6 +23800,34 @@ Transform:
   - {fileID: 576179768}
   m_Father: {fileID: 933827579}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1195179489
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1195179486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5471fe04fe4b4cb4bb3fa7209f522a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.LockSounds
+  locked:
+    clips:
+    - {fileID: 8300000, guid: 5c09908337d46134d9dc449747ba4d39, type: 3}
+    - {fileID: 8300000, guid: 9de7a8f08c5878d4baac1766754df2f2, type: 3}
+    - {fileID: 8300000, guid: 009afe083b8f4aa4fa0390f33d685e85, type: 3}
+    - {fileID: 8300000, guid: ee3f382cd4906f94c8f844a30c55cd3c, type: 3}
+    - {fileID: 8300000, guid: 927d7cc36904de74082130d9a4ffebf1, type: 3}
+    volume: 0.8
+    pitch: {x: 0.94, y: 1.06}
+  unlocked:
+    clips:
+    - {fileID: 8300000, guid: 1f94777e2267c0e4db632f3cc8253349, type: 3}
+    - {fileID: 8300000, guid: 050bc75bc93ea234e9f5d0c0714c8b7a, type: 3}
+    - {fileID: 8300000, guid: 57fff9076a152eb41a98f219648e378d, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
 --- !u!1001 &1204183168
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25174,6 +25475,7 @@ GameObject:
   - component: {fileID: 1259706926}
   - component: {fileID: 1259706924}
   - component: {fileID: 1259706925}
+  - component: {fileID: 1259706928}
   m_Layer: 11
   m_Name: Alavanca_Atalho (golpe)
   m_TagString: Untagged
@@ -25255,6 +25557,27 @@ Transform:
   - {fileID: 1123354137}
   m_Father: {fileID: 933827579}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1259706928
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1259706923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37f1713632975814b9815f7580e84bbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.SwitchSounds
+  activated:
+    clips:
+    - {fileID: 8300000, guid: 8dee6e6cd0de5d24992bdefb6fe7296d, type: 3}
+    volume: 0.9
+    pitch: {x: 0.94, y: 1.06}
+  deactivated:
+    clips: []
+    volume: 0.8
+    pitch: {x: 0.94, y: 1.06}
 --- !u!1 &1265781453
 GameObject:
   m_ObjectHideFlags: 0
@@ -27461,10 +27784,34 @@ MonoBehaviour:
       m_Calls: []
   onLocked:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 402645850}
+        m_TargetAssemblyTypeName: Inanna.Audio.MusicPlayer, Assembly-CSharp
+        m_MethodName: PlayCombat
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onCleared:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 402645850}
+        m_TargetAssemblyTypeName: Inanna.Audio.MusicPlayer, Assembly-CSharp
+        m_MethodName: PlayExplore
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!65 &1379669208
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -29604,6 +29951,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1473867512}
   - component: {fileID: 1473867513}
+  - component: {fileID: 1473867514}
   m_Layer: 0
   m_Name: Portao_Sala5_Oeste
   m_TagString: Untagged
@@ -29644,6 +29992,34 @@ MonoBehaviour:
   openHeight: -1.6
   moveDuration: 0.4
   startLocked: 0
+--- !u!114 &1473867514
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1473867511}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5471fe04fe4b4cb4bb3fa7209f522a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.LockSounds
+  locked:
+    clips:
+    - {fileID: 8300000, guid: 5c09908337d46134d9dc449747ba4d39, type: 3}
+    - {fileID: 8300000, guid: 9de7a8f08c5878d4baac1766754df2f2, type: 3}
+    - {fileID: 8300000, guid: 009afe083b8f4aa4fa0390f33d685e85, type: 3}
+    - {fileID: 8300000, guid: ee3f382cd4906f94c8f844a30c55cd3c, type: 3}
+    - {fileID: 8300000, guid: 927d7cc36904de74082130d9a4ffebf1, type: 3}
+    volume: 0.8
+    pitch: {x: 0.94, y: 1.06}
+  unlocked:
+    clips:
+    - {fileID: 8300000, guid: 1f94777e2267c0e4db632f3cc8253349, type: 3}
+    - {fileID: 8300000, guid: 050bc75bc93ea234e9f5d0c0714c8b7a, type: 3}
+    - {fileID: 8300000, guid: 57fff9076a152eb41a98f219648e378d, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
 --- !u!1 &1481566617
 GameObject:
   m_ObjectHideFlags: 0
@@ -30194,6 +30570,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1518912166}
   - component: {fileID: 1518912167}
+  - component: {fileID: 1518912168}
   m_Layer: 0
   m_Name: Portao_Sala1_CorredorL
   m_TagString: Untagged
@@ -30234,6 +30611,34 @@ MonoBehaviour:
   openHeight: -1.6
   moveDuration: 0.4
   startLocked: 0
+--- !u!114 &1518912168
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1518912165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5471fe04fe4b4cb4bb3fa7209f522a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.LockSounds
+  locked:
+    clips:
+    - {fileID: 8300000, guid: 5c09908337d46134d9dc449747ba4d39, type: 3}
+    - {fileID: 8300000, guid: 9de7a8f08c5878d4baac1766754df2f2, type: 3}
+    - {fileID: 8300000, guid: 009afe083b8f4aa4fa0390f33d685e85, type: 3}
+    - {fileID: 8300000, guid: ee3f382cd4906f94c8f844a30c55cd3c, type: 3}
+    - {fileID: 8300000, guid: 927d7cc36904de74082130d9a4ffebf1, type: 3}
+    volume: 0.8
+    pitch: {x: 0.94, y: 1.06}
+  unlocked:
+    clips:
+    - {fileID: 8300000, guid: 1f94777e2267c0e4db632f3cc8253349, type: 3}
+    - {fileID: 8300000, guid: 050bc75bc93ea234e9f5d0c0714c8b7a, type: 3}
+    - {fileID: 8300000, guid: 57fff9076a152eb41a98f219648e378d, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
 --- !u!1 &1521646976
 GameObject:
   m_ObjectHideFlags: 0
@@ -32804,6 +33209,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1629153985}
   - component: {fileID: 1629153986}
+  - component: {fileID: 1629153987}
   m_Layer: 0
   m_Name: Portao_Sala1_Vestibulo
   m_TagString: Untagged
@@ -32844,6 +33250,34 @@ MonoBehaviour:
   openHeight: -1.6
   moveDuration: 0.4
   startLocked: 0
+--- !u!114 &1629153987
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1629153984}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5471fe04fe4b4cb4bb3fa7209f522a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.LockSounds
+  locked:
+    clips:
+    - {fileID: 8300000, guid: 5c09908337d46134d9dc449747ba4d39, type: 3}
+    - {fileID: 8300000, guid: 9de7a8f08c5878d4baac1766754df2f2, type: 3}
+    - {fileID: 8300000, guid: 009afe083b8f4aa4fa0390f33d685e85, type: 3}
+    - {fileID: 8300000, guid: ee3f382cd4906f94c8f844a30c55cd3c, type: 3}
+    - {fileID: 8300000, guid: 927d7cc36904de74082130d9a4ffebf1, type: 3}
+    volume: 0.8
+    pitch: {x: 0.94, y: 1.06}
+  unlocked:
+    clips:
+    - {fileID: 8300000, guid: 1f94777e2267c0e4db632f3cc8253349, type: 3}
+    - {fileID: 8300000, guid: 050bc75bc93ea234e9f5d0c0714c8b7a, type: 3}
+    - {fileID: 8300000, guid: 57fff9076a152eb41a98f219648e378d, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
 --- !u!1 &1639183379
 GameObject:
   m_ObjectHideFlags: 0
@@ -35447,6 +35881,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1794982531}
   - component: {fileID: 1794982532}
+  - component: {fileID: 1794982533}
   m_Layer: 0
   m_Name: Portao_Sala3_Sul
   m_TagString: Untagged
@@ -35487,6 +35922,34 @@ MonoBehaviour:
   openHeight: -1.6
   moveDuration: 0.4
   startLocked: 0
+--- !u!114 &1794982533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1794982530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5471fe04fe4b4cb4bb3fa7209f522a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.LockSounds
+  locked:
+    clips:
+    - {fileID: 8300000, guid: 5c09908337d46134d9dc449747ba4d39, type: 3}
+    - {fileID: 8300000, guid: 9de7a8f08c5878d4baac1766754df2f2, type: 3}
+    - {fileID: 8300000, guid: 009afe083b8f4aa4fa0390f33d685e85, type: 3}
+    - {fileID: 8300000, guid: ee3f382cd4906f94c8f844a30c55cd3c, type: 3}
+    - {fileID: 8300000, guid: 927d7cc36904de74082130d9a4ffebf1, type: 3}
+    volume: 0.8
+    pitch: {x: 0.94, y: 1.06}
+  unlocked:
+    clips:
+    - {fileID: 8300000, guid: 1f94777e2267c0e4db632f3cc8253349, type: 3}
+    - {fileID: 8300000, guid: 050bc75bc93ea234e9f5d0c0714c8b7a, type: 3}
+    - {fileID: 8300000, guid: 57fff9076a152eb41a98f219648e378d, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
 --- !u!1 &1799268730
 GameObject:
   m_ObjectHideFlags: 0
@@ -35497,6 +35960,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1799268731}
   - component: {fileID: 1799268732}
+  - component: {fileID: 1799268733}
   m_Layer: 0
   m_Name: Portao_Arena_Oeste
   m_TagString: Untagged
@@ -35537,6 +36001,34 @@ MonoBehaviour:
   openHeight: -1.6
   moveDuration: 0.4
   startLocked: 0
+--- !u!114 &1799268733
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1799268730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5471fe04fe4b4cb4bb3fa7209f522a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.LockSounds
+  locked:
+    clips:
+    - {fileID: 8300000, guid: 5c09908337d46134d9dc449747ba4d39, type: 3}
+    - {fileID: 8300000, guid: 9de7a8f08c5878d4baac1766754df2f2, type: 3}
+    - {fileID: 8300000, guid: 009afe083b8f4aa4fa0390f33d685e85, type: 3}
+    - {fileID: 8300000, guid: ee3f382cd4906f94c8f844a30c55cd3c, type: 3}
+    - {fileID: 8300000, guid: 927d7cc36904de74082130d9a4ffebf1, type: 3}
+    volume: 0.8
+    pitch: {x: 0.94, y: 1.06}
+  unlocked:
+    clips:
+    - {fileID: 8300000, guid: 1f94777e2267c0e4db632f3cc8253349, type: 3}
+    - {fileID: 8300000, guid: 050bc75bc93ea234e9f5d0c0714c8b7a, type: 3}
+    - {fileID: 8300000, guid: 57fff9076a152eb41a98f219648e378d, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
 --- !u!1 &1803036281
 GameObject:
   m_ObjectHideFlags: 0
@@ -36893,10 +37385,34 @@ MonoBehaviour:
       m_Calls: []
   onLocked:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 402645850}
+        m_TargetAssemblyTypeName: Inanna.Audio.MusicPlayer, Assembly-CSharp
+        m_MethodName: PlayCombat
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onCleared:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 402645850}
+        m_TargetAssemblyTypeName: Inanna.Audio.MusicPlayer, Assembly-CSharp
+        m_MethodName: PlayExplore
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!65 &1874833094
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -38818,10 +39334,34 @@ MonoBehaviour:
       m_Calls: []
   onLocked:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 402645850}
+        m_TargetAssemblyTypeName: Inanna.Audio.MusicPlayer, Assembly-CSharp
+        m_MethodName: PlayBoss
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onCleared:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 402645850}
+        m_TargetAssemblyTypeName: Inanna.Audio.MusicPlayer, Assembly-CSharp
+        m_MethodName: PlayExplore
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!65 &1910938994
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -39749,6 +40289,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1942133026}
   - component: {fileID: 1942133027}
+  - component: {fileID: 1942133028}
   m_Layer: 0
   m_Name: Portao_Sala3_Leste
   m_TagString: Untagged
@@ -39789,6 +40330,34 @@ MonoBehaviour:
   openHeight: -1.6
   moveDuration: 0.4
   startLocked: 0
+--- !u!114 &1942133028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1942133025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5471fe04fe4b4cb4bb3fa7209f522a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.LockSounds
+  locked:
+    clips:
+    - {fileID: 8300000, guid: 5c09908337d46134d9dc449747ba4d39, type: 3}
+    - {fileID: 8300000, guid: 9de7a8f08c5878d4baac1766754df2f2, type: 3}
+    - {fileID: 8300000, guid: 009afe083b8f4aa4fa0390f33d685e85, type: 3}
+    - {fileID: 8300000, guid: ee3f382cd4906f94c8f844a30c55cd3c, type: 3}
+    - {fileID: 8300000, guid: 927d7cc36904de74082130d9a4ffebf1, type: 3}
+    volume: 0.8
+    pitch: {x: 0.94, y: 1.06}
+  unlocked:
+    clips:
+    - {fileID: 8300000, guid: 1f94777e2267c0e4db632f3cc8253349, type: 3}
+    - {fileID: 8300000, guid: 050bc75bc93ea234e9f5d0c0714c8b7a, type: 3}
+    - {fileID: 8300000, guid: 57fff9076a152eb41a98f219648e378d, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
 --- !u!1001 &1962748769
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -40848,6 +41417,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1994613098}
   - component: {fileID: 1994613099}
+  - component: {fileID: 1994613100}
   m_Layer: 0
   m_Name: Portao_Sala2_CorredorL
   m_TagString: Untagged
@@ -40888,6 +41458,34 @@ MonoBehaviour:
   openHeight: -1.6
   moveDuration: 0.4
   startLocked: 0
+--- !u!114 &1994613100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1994613097}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5471fe04fe4b4cb4bb3fa7209f522a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Audio.LockSounds
+  locked:
+    clips:
+    - {fileID: 8300000, guid: 5c09908337d46134d9dc449747ba4d39, type: 3}
+    - {fileID: 8300000, guid: 9de7a8f08c5878d4baac1766754df2f2, type: 3}
+    - {fileID: 8300000, guid: 009afe083b8f4aa4fa0390f33d685e85, type: 3}
+    - {fileID: 8300000, guid: ee3f382cd4906f94c8f844a30c55cd3c, type: 3}
+    - {fileID: 8300000, guid: 927d7cc36904de74082130d9a4ffebf1, type: 3}
+    volume: 0.8
+    pitch: {x: 0.94, y: 1.06}
+  unlocked:
+    clips:
+    - {fileID: 8300000, guid: 1f94777e2267c0e4db632f3cc8253349, type: 3}
+    - {fileID: 8300000, guid: 050bc75bc93ea234e9f5d0c0714c8b7a, type: 3}
+    - {fileID: 8300000, guid: 57fff9076a152eb41a98f219648e378d, type: 3}
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
 --- !u!1 &2006211142
 GameObject:
   m_ObjectHideFlags: 0
@@ -42544,10 +43142,34 @@ MonoBehaviour:
       m_Calls: []
   onLocked:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 402645850}
+        m_TargetAssemblyTypeName: Inanna.Audio.MusicPlayer, Assembly-CSharp
+        m_MethodName: PlayCombat
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onCleared:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 402645850}
+        m_TargetAssemblyTypeName: Inanna.Audio.MusicPlayer, Assembly-CSharp
+        m_MethodName: PlayExplore
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!65 &2101492402
 BoxCollider:
   m_ObjectHideFlags: 0
