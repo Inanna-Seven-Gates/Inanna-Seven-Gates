@@ -49,6 +49,16 @@ namespace Inanna.Combat
         [Range(0f, 1f)] [SerializeField] float stunResistance = 0.5f;
         [Tooltip("Grava um checkpoint na posição da Inanna quando a luta começa (morrer volta direto para cá).")]
         [SerializeField] bool saveCheckpointOnActivate = true;
+
+        [Header("Falas")]
+        [Tooltip("Conversa antes da luta. Só aparece na primeira tentativa (voltar do checkpoint pula).")]
+        [SerializeField] DialogueLine[] introLines = Array.Empty<DialogueLine>();
+        [Tooltip("Conversa depois que o Neti é derrotado.")]
+        [SerializeField] DialogueLine[] defeatLines = Array.Empty<DialogueLine>();
+        [SerializeField] float defeatDialogueDelay = 1.2f;
+
+        static readonly HashSet<string> IntroSeen = new();
+        bool _talking;
         [Tooltip("Frações de vida que iniciam cada nova fase, em ordem decrescente.")]
         [SerializeField] float[] phaseThresholds = { 0.5f };
 
@@ -138,6 +148,7 @@ namespace Inanna.Combat
                 Activate();
             }
 
+            if (_talking) return false;
             if (Time.time < StunUntil)
             {
                 CancelAction();
@@ -177,6 +188,24 @@ namespace Inanna.Combat
             detectionRange = Mathf.Max(detectionRange, 60f);
             loseInterestRange = Mathf.Max(loseInterestRange, 60f);
             LastKnownPlayerPosition = player.position;
+            string key = gameObject.scene.name + "/" + name;
+            if (introLines != null && introLines.Length > 0 && IntroSeen.Add(key))
+            {
+                _talking = true;
+                StopAgent();
+                FacePlayer(9999f);
+                DialogueBox.Show(introLines, null, _ =>
+                {
+                    _talking = false;
+                    BeginFight();
+                });
+                return;
+            }
+            BeginFight();
+        }
+
+        void BeginFight()
+        {
             Bar = BossHealthBar.Create(health, bossName, bossTitle);
             if (saveCheckpointOnActivate && PlayerAlive)
                 SaveSystem.SaveCheckpoint(gameObject.scene.name, player.position + Vector3.up * 0.1f);
@@ -217,6 +246,10 @@ namespace Inanna.Combat
                 yield return null;
             }
             transform.SetPositionAndRotation(endPosition, endRotation);
+
+            if (defeatLines == null || defeatLines.Length == 0) yield break;
+            yield return new WaitForSeconds(defeatDialogueDelay);
+            if (PlayerAlive) DialogueBox.Show(defeatLines, null, null);
         }
 
         protected override void OnDestroy()

@@ -324,6 +324,23 @@ MonoBehaviour:
   activationRange: 10
   stunResistance: 0.3
   saveCheckpointOnActivate: 1
+  introLines:
+  - Speaker: Neti
+    Text: "Seis port\u00f5es. Seis peda\u00e7os da sua divindade deixados na poeira de Arali. E, ainda assim, voc\u00ea se arrasta at\u00e9 o s\u00e9timo limiar?"
+  - Speaker: Inanna
+    Text: "Eu disse que chegaria at\u00e9 minha irm\u00e3... e nada neste abismo vai me deter agora. Estou a uma porta de encerrar o mal que ela espalhou na superf\u00edcie."
+  - Speaker: Inanna
+    Text: "Afaste-se, Neti."
+  - Speaker: Neti
+    Text: "Ainda tento decifrar cada um dos motivos que trouxeram voc\u00ea at\u00e9 aqui... Mesmo agora, sem coroa, sem cetro e sem defesas, ainda insiste em for\u00e7ar a porta da sala do trono. Este \u00e9 o \u00faltimo ferrolho do submundo. Se quiser cruzar a soleira final, ter\u00e1 de passar por mim uma \u00faltima vez!"
+  defeatLines:
+  - Speaker: Neti
+    Text: "Heh... Voc\u00ea atravessou o submundo inteiro por este momento. Mas olhe para o estado em que chegou. Eu n\u00e3o fui derrotado \u2014 cumpri a ordem de minha senhora at\u00e9 o \u00faltimo segundo."
+  - Speaker: Inanna
+    Text: "Abra... o s\u00e9timo port\u00e3o... agora."
+  - Speaker: Neti
+    Text: "Abra-o voc\u00ea mesma. Mas a lei dos sete port\u00f5es ainda cobra seu pre\u00e7o final. Um me por port\u00e3o, at\u00e9 que nada do c\u00e9u reste sobre voc\u00ea. Abandone a sua \u00faltima pe\u00e7a aqui, Inanna. Entre despida de gl\u00f3ria, de armas e de pretextos..."
+  defeatDialogueDelay: 1.2
   phaseThresholds:
   - 0.66
   - 0.33

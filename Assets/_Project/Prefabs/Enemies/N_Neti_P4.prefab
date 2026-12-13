@@ -324,6 +324,23 @@ MonoBehaviour:
   activationRange: 10
   stunResistance: 0.4
   saveCheckpointOnActivate: 1
+  introLines:
+  - Speaker: Neti
+    Text: "Tr\u00eas port\u00f5es ficaram para tr\u00e1s... e voc\u00ea continua avan\u00e7ando, mesmo mais leve e menos brilhante do que quando cruzou a entrada."
+  - Speaker: Inanna
+    Text: "Voc\u00ea de novo, Neti? Se Ereshkigal acha que repetir o mesmo obst\u00e1culo vai me fazer recuar enquanto a superf\u00edcie agoniza, ela subestima at\u00e9 onde estou disposta a ir."
+  - Speaker: Neti
+    Text: "Voc\u00ea ainda fala como quem lidera uma cruzada pelo mundo acima... mas quanta justi\u00e7a voc\u00ea realmente carrega nas m\u00e3os?"
+  - Speaker: Neti
+    Text: "Minha senhora me enviou para testar se ainda lhe resta algo al\u00e9m de teimosia. Vamos ver at\u00e9 onde vai sua f\u00faria sem o que deixou pelo caminho!"
+  defeatLines:
+  - Speaker: Neti
+    Text: "Parece que voc\u00ea ainda golpeia com raiva... mas j\u00e1 n\u00e3o tem o mesmo impacto do primeiro limiar. N\u00e3o pense que me venceu: meu dever n\u00e3o \u00e9 morrer na sua l\u00e2mina, mas garantir que voc\u00ea chegue a Ereshkigal exatamente como a lei exige."
+  - Speaker: Inanna
+    Text: "Deixe-me destravar o quarto port\u00e3o."
+  - Speaker: Neti
+    Text: "S\u00f3 ap\u00f3s o quarto tributo. As leis n\u00e3o mudam no meio da descida: um me por port\u00e3o, entregue para sempre aos mortos. Desfa\u00e7a-se do que protege o seu corpo, Rainha dos C\u00e9us e da Terra... pois os \u00faltimos port\u00f5es n\u00e3o ter\u00e3o miseric\u00f3rdia de carne exposta."
+  defeatDialogueDelay: 1.2
   phaseThresholds:
   - 0.6
   - 0.3
