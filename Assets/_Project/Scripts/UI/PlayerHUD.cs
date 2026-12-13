@@ -39,13 +39,13 @@ namespace Inanna.UI
         static readonly string[] MeNames = { "Coroa", "Colar", "Anel", "Peitoral de Lápis-Lazúli", "Bracelete", "Cetro de Medição", "Manto" };
         static readonly string[] MeDescriptions =
         {
-            "Diadema dourado da Rainha de Uruk, símbolo de soberania diante dos mortais.",
-            "Contas de lápis-lazúli banhadas nas águas puras dos templos, que afastam a mácula da morte.",
-            "Aro sagrado que, unido ao Cetro, dobra até mesmo os mortos sem rosto ao silêncio.",
-            "Talhado em pedra azul profunda para resguardar o coração da deusa.",
-            "Forjado para o pulso da Senhora das Batalhas, onde amor e fúria compartilham o mesmo compasso.",
-            "Vara de medir sagrada dos reis de Uruk, forjada para pesar tributos, fronteiras e destinos.",
-            "Véu cerimonial que envolve a essência de uma imortal, ocultando seus passos dos olhos comuns."
+            "Diadema dourado da Rainha de Uruk, moldado para lembrar aos mortais que o céu observa e governa a terra. No limiar escuro de Arali, seu brilho não intimida os mortos — ela pesa apenas como uma lembrança de que nenhuma rainha governa além dos portões da morte.",
+            "Contas de lápis-lazúli, banhadas nas águas puras dos templos da superfície para afastar a mácula da morte. Enquanto repousam sobre o busto de Inanna, o sopro estéril do submundo hesita em consumir sua vitalidade, preservando uma centelha da luz que ela deixou para trás.",
+            "Aro sagrado que simboliza a autoridade concedida pelos céus diante dos homens e dos espíritos. Unido ao cetro, seu impacto ecoa como um decreto irrevogável, dobrando até mesmo os mortos sem rosto ao silêncio",
+            "Talhado na pedra azul profunda como o céu noturno, criado para resguardar o coração da deusa da fertilidade. Na superfície, os campos secam à espera de seu retorno; aqui embaixo, cada golpe aparado por esta pedra parece o preço necessário para devolver a vida à Suméria.",
+            "Forjado para o pulso da Senhora das Batalhas, onde o amor e a fúria compartilham o mesmo compasso. Cada golpe desferido carrega a determinação implacável de quem atravessaria o próprio fim do mundo para alcançar sua justiça.",
+            "Vara de medir sagrada dos reis de Uruk, forjada para pesar tributos, fronteiras e destinos. Inanna a empunha com a serenidade de uma juíza celeste, certa de que nem mesmo as profundezas de Arali devem escapar ao peso daquilo que ela considera justo.",
+            "Véu cerimonial que envolve a essência de uma imortal, ocultando seus passos dos olhos comuns e distinguindo a deusa do pó da terra. Sem este manto, não resta rainha nem deusa — apenas um corpo abastado do céu."
         };
         static readonly DivineMe[] MeValues =
         {
@@ -77,31 +77,45 @@ namespace Inanna.UI
         float _trailTimer;
         Slot _weaponSlot, _potionSlot, _mantleSlot, _actionSlot;
 
+        enum SlotKind { Weapon, Potion, Me }
+
         class InventorySlot
         {
+            public int Page;
+            public SlotKind Kind;
             public RectTransform Rect;
             public Image Disc;
             public Image Frame;
+            public Image Crack;
             public TextMeshProUGUI Label;
             public TextMeshProUGUI Tag;
             public string Title;
             public string Description;
-            public bool IsPotion;
+            public string Extra;
             public DivineMe Me;
             public int Gate;
             public PotionType Potion;
+            public bool Permanent;
         }
 
         const float InventorySlotSize = 136f;
+        static readonly string[] PageTitles = { "ARMAS E ITENS", "ME'S DIVINOS" };
+
+        const string GiharDescription = "Duas hastes de medida forjadas nos tempos antigos de Uruk, símbolo do equilíbrio que une o céu e a terra. Nas mãos de Inanna, a Estrela da Manhã e da Tarde, o mesmo instrumento que traça os limites do céu obedece à sua vontade — perseguindo seus inimigos no ar como uma sentença inevitável antes de retornar à palma daquela que dita a ordem.";
+        const string ScepterDescription = "Vara de medir sagrada dos reis de Uruk, forjada para pesar tributos, fronteiras e destinos. Inanna a empunha com a serenidade de uma juíza celeste, certa de que nem mesmo as profundezas de Arali devem escapar ao peso daquilo que ela considera justo.";
 
         GameObject _inventoryPanel;
         readonly List<InventorySlot> _inventorySlots = new();
+        readonly List<GameObject> _pages = new();
+        readonly List<(Image Back, TextMeshProUGUI Text, RectTransform Rect)> _tabs = new();
+        int _page;
         int _selectedSlot;
         RectTransform _cursor;
         Image _cursorImage;
         TextMeshProUGUI _descriptionTitle, _descriptionStatus, _descriptionBody, _descriptionExtra;
         bool _stickHeld;
         Vector2 _lastMouse;
+        static Sprite _crackSprite;
 
         public bool InventoryOpen { get; private set; }
 
@@ -248,6 +262,10 @@ namespace Inanna.UI
             slot.Name = UIFactory.Text(UIFactory.Rect("Name", tile, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0f, 2f), new Vector2(slotSize - 8f, 30f)), "", 20f, Color.white,
                 TextAlignmentOptions.Center, FontStyles.Bold);
+            slot.Name.textWrappingMode = TextWrappingModes.NoWrap;
+            slot.Name.enableAutoSizing = true;
+            slot.Name.fontSizeMin = 13f;
+            slot.Name.fontSizeMax = 20f;
             slot.Detail = UIFactory.Text(UIFactory.Rect("Detail", tile, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, 6f), new Vector2(slotSize - 10f, 24f)), "", 16f, UIFactory.MutedText,
                 TextAlignmentOptions.Bottom);
@@ -331,69 +349,90 @@ namespace Inanna.UI
             RectTransform root = UIFactory.Stretch("InventoryPanel", parent);
             _inventoryPanel = root.gameObject;
             UIFactory.Image(root, new Color(0.01f, 0.012f, 0.02f, 0.93f));
-            RectTransform content = UIFactory.Rect("Inventory", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(1760f, 920f));
+            RectTransform content = UIFactory.Rect("Inventory", root, Center, Center, Vector2.zero, new Vector2(1760f, 920f));
 
             Color line = new(UIFactory.Gold.r, UIFactory.Gold.g, UIFactory.Gold.b, 0.55f);
-            UIFactory.Text(UIFactory.Rect("Title", content, Center, Center, new Vector2(0f, 400f), new Vector2(600f, 60f)),
-                "INVENTÁRIO", 44f, UIFactory.Gold, TextAlignmentOptions.Center, FontStyles.Bold);
-            UIFactory.Image(UIFactory.Rect("TitleLineL", content, Center, Center, new Vector2(-480f, 400f), new Vector2(560f, 2f)), line);
-            UIFactory.Image(UIFactory.Rect("TitleLineR", content, Center, Center, new Vector2(480f, 400f), new Vector2(560f, 2f)), line);
-            Diamond(content, new Vector2(-200f, 400f), 12f, UIFactory.Gold);
-            Diamond(content, new Vector2(200f, 400f), 12f, UIFactory.Gold);
+            UIFactory.Text(UIFactory.Rect("Title", content, Center, Center, new Vector2(0f, 420f), new Vector2(600f, 50f)),
+                "INVENTÁRIO", 40f, UIFactory.Gold, TextAlignmentOptions.Center, FontStyles.Bold);
+            UIFactory.Image(UIFactory.Rect("TitleLineL", content, Center, Center, new Vector2(-480f, 420f), new Vector2(560f, 2f)), line);
+            UIFactory.Image(UIFactory.Rect("TitleLineR", content, Center, Center, new Vector2(480f, 420f), new Vector2(560f, 2f)), line);
+            Diamond(content, new Vector2(-200f, 420f), 12f, UIFactory.Gold);
+            Diamond(content, new Vector2(200f, 420f), 12f, UIFactory.Gold);
 
-            SectionHeader(content, "ME'S DIVINOS", new Vector2(-560f, 300f));
+            for (int i = 0; i < PageTitles.Length; i++)
+            {
+                RectTransform tab = UIFactory.Rect("Tab_" + i, content, Center, Center, new Vector2((i - 0.5f) * 330f, 350f), new Vector2(310f, 50f));
+                Image back = UIFactory.Image(tab, UIFactory.Panel);
+                TextMeshProUGUI label = UIFactory.Text(UIFactory.Stretch("Label", tab), PageTitles[i], 22f, UIFactory.Gold,
+                    TextAlignmentOptions.Center, FontStyles.Bold);
+                _tabs.Add((back, label, tab));
+            }
+            UIFactory.Text(UIFactory.Rect("PrevHint", content, Center, Center, new Vector2(-380f, 350f), new Vector2(80f, 50f)),
+                "◂ Q", 20f, UIFactory.MutedText, TextAlignmentOptions.Center, FontStyles.Bold);
+            UIFactory.Text(UIFactory.Rect("NextHint", content, Center, Center, new Vector2(380f, 350f), new Vector2(80f, 50f)),
+                "E ▸", 20f, UIFactory.MutedText, TextAlignmentOptions.Center, FontStyles.Bold);
+
+            RectTransform items = UIFactory.Stretch("Page_Itens", content);
+            _pages.Add(items.gameObject);
+            SectionHeader(items, "ARMAS", new Vector2(-560f, 270f));
+            InventorySlot gihar = BuildInventorySlot(items, 0, SlotKind.Weapon, "Gihar", new Vector2(-660f, 130f), "Gihar");
+            gihar.Title = "Gihar";
+            gihar.Description = GiharDescription;
+            gihar.Extra = "Botão esquerdo: golpe   ·   Botão direito: arremesso";
+            gihar.Permanent = true;
+            InventorySlot scepter = BuildInventorySlot(items, 0, SlotKind.Weapon, "Cetro", new Vector2(-460f, 130f), "Cetro");
+            scepter.Title = "Cetro de Medição";
+            scepter.Description = ScepterDescription;
+            scepter.Extra = "Golpe pesado de maior alcance   ·   com o Anel: stun em área";
+            scepter.Me = DivineMe.Scepter;
+            scepter.Gate = 6;
+
+            SectionHeader(items, "POÇÕES", new Vector2(-560f, -10f));
+            InventorySlot flask = BuildInventorySlot(items, 0, SlotKind.Potion, "Flask", new Vector2(-660f, -150f), "Água da Vida");
+            flask.Title = "Água da Vida Enfraquecida";
+            flask.Description = "Vestígios dispersos reunidos em um único frasco improvisado. Longe das nascentes sagradas da superfície, sua luz já não possui o vigor eterno dos deuses... Ainda assim, carrega memória suficiente da vida para manter de pé quem ousa caminhar pela terra sem retorno.";
+            flask.Potion = PotionType.Flask;
+            InventorySlot remnant = BuildInventorySlot(items, 0, SlotKind.Potion, "Remnant", new Vector2(-460f, -150f), "Restos de Água");
+            remnant.Title = "Restos de Água da Vida";
+            remnant.Description = "Gotas turvas recolhidas entre o pó e o barro de Arali, onde os mortos não conhecem pão nem água fresca. São vestígios da Água da Vida que escorreram das fendas do mundo superior — frágeis e contaminados pelo silêncio do submundo, mas ainda capazes de adiar o fim por mais um instante.";
+            remnant.Potion = PotionType.Remnant;
+
+            RectTransform mes = UIFactory.Stretch("Page_Mes", content);
+            _pages.Add(mes.gameObject);
+            SectionHeader(mes, "OS SETE ME'S", new Vector2(-560f, 270f));
             for (int i = 0; i < MeValues.Length; i++)
             {
                 bool firstRow = i < 4;
                 float x = firstRow ? -560f + (i - 1.5f) * 175f : -560f + (i - 5f) * 175f;
-                float y = firstRow ? 150f : -70f;
-                InventorySlot slot = BuildInventorySlot(content, "Me_" + i, new Vector2(x, y), MeShortNames[i]);
+                float y = firstRow ? 120f : -110f;
+                InventorySlot slot = BuildInventorySlot(mes, 1, SlotKind.Me, "Me_" + i, new Vector2(x, y), MeShortNames[i]);
                 slot.Title = MeNames[i];
                 slot.Description = MeDescriptions[i];
                 slot.Me = MeValues[i];
                 slot.Gate = i + 1;
             }
 
-            Divider(content, -140f, line);
-
-            SectionHeader(content, "POÇÕES", new Vector2(40f, 300f));
-            InventorySlot flask = BuildInventorySlot(content, "Flask", new Vector2(40f, 150f), "Água da Vida");
-            flask.Title = "Água da Vida Enfraquecida";
-            flask.Description = "Vestígios dispersos reunidos em um frasco improvisado. Ainda carregam memória suficiente da vida para manter de pé quem ousa caminhar por Arali.";
-            flask.IsPotion = true;
-            flask.Potion = PotionType.Flask;
-            InventorySlot remnant = BuildInventorySlot(content, "Remnant", new Vector2(40f, -70f), "Restos de Água");
-            remnant.Title = "Restos de Água da Vida";
-            remnant.Description = "Gotas turvas recolhidas entre o pó e o barro de Arali. Ainda são capazes de adiar o fim por mais um instante.";
-            remnant.IsPotion = true;
-            remnant.Potion = PotionType.Remnant;
-
-            Divider(content, 220f, line);
+            Divider(content, 120f, line);
 
             RectTransform description = UIFactory.Rect("Description", content, Center, new Vector2(0.5f, 1f),
-                new Vector2(560f, 320f), new Vector2(560f, 620f));
+                new Vector2(500f, 300f), new Vector2(640f, 620f));
             _descriptionTitle = UIFactory.Text(UIFactory.Rect("Name", description, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                Vector2.zero, new Vector2(560f, 90f)), "", 34f, UIFactory.Gold, TextAlignmentOptions.Bottom, FontStyles.Bold);
-            UIFactory.Image(UIFactory.Rect("Line", description, new Vector2(0.5f, 1f), Center, new Vector2(0f, -108f), new Vector2(420f, 2f)), line);
+                Vector2.zero, new Vector2(640f, 90f)), "", 34f, UIFactory.Gold, TextAlignmentOptions.Bottom, FontStyles.Bold);
+            UIFactory.Image(UIFactory.Rect("Line", description, new Vector2(0.5f, 1f), Center, new Vector2(0f, -108f), new Vector2(460f, 2f)), line);
             Diamond(description, new Vector2(0f, -108f), 10f, UIFactory.Gold, new Vector2(0.5f, 1f));
             _descriptionStatus = UIFactory.Text(UIFactory.Rect("Status", description, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -126f), new Vector2(560f, 32f)), "", 19f, UIFactory.MutedText, TextAlignmentOptions.Center, FontStyles.Bold);
+                new Vector2(0f, -126f), new Vector2(640f, 32f)), "", 19f, UIFactory.MutedText, TextAlignmentOptions.Center, FontStyles.Bold);
             _descriptionBody = UIFactory.Text(UIFactory.Rect("Body", description, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -180f), new Vector2(520f, 300f)), "", 22f, new Color(0.88f, 0.88f, 0.9f, 1f), TextAlignmentOptions.Top);
-            _descriptionBody.lineSpacing = 12f;
+                new Vector2(0f, -176f), new Vector2(600f, 330f)), "", 21f, new Color(0.88f, 0.88f, 0.9f, 1f), TextAlignmentOptions.Top);
+            _descriptionBody.lineSpacing = 10f;
             _descriptionExtra = UIFactory.Text(UIFactory.Rect("Extra", description, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -500f), new Vector2(520f, 60f)), "", 18f, UIFactory.Gold, TextAlignmentOptions.Center, FontStyles.Italic);
-
-            UIFactory.Image(UIFactory.Rect("FooterLine", content, Center, Center, new Vector2(0f, -350f), new Vector2(1600f, 2f)), line);
-            UIFactory.Text(UIFactory.Rect("Footer", content, Center, Center, new Vector2(0f, -392f), new Vector2(1600f, 34f)),
-                "Setas / WASD   Navegar          Enter   Definir poção ativa          I / Esc   Fechar", 18f, UIFactory.MutedText,
-                TextAlignmentOptions.Center, FontStyles.Bold);
+                new Vector2(0f, -530f), new Vector2(600f, 60f)), "", 18f, UIFactory.Gold, TextAlignmentOptions.Center, FontStyles.Italic);
 
             _cursor = UIFactory.Rect("Cursor", content, Center, Center, Vector2.zero, Vector2.one * (InventorySlotSize + 26f));
             _cursorImage = UIFactory.Image(_cursor, UIFactory.Gold, UIFactory.Ring(0.05f));
             _cursor.SetAsLastSibling();
 
+            ShowPage(0);
             _inventoryPanel.SetActive(false);
         }
 
@@ -409,10 +448,10 @@ namespace Inanna.UI
 
         static void Divider(RectTransform parent, float x, Color color)
         {
-            UIFactory.Image(UIFactory.Rect("Divider", parent, Center, Center, new Vector2(x, 20f), new Vector2(2f, 600f)), color);
-            Diamond(parent, new Vector2(x, 320f), 10f, color);
-            Diamond(parent, new Vector2(x, 40f), 16f, UIFactory.Gold);
-            Diamond(parent, new Vector2(x, -280f), 10f, color);
+            UIFactory.Image(UIFactory.Rect("Divider", parent, Center, Center, new Vector2(x, 0f), new Vector2(2f, 600f)), color);
+            Diamond(parent, new Vector2(x, 300f), 10f, color);
+            Diamond(parent, new Vector2(x, 20f), 16f, UIFactory.Gold);
+            Diamond(parent, new Vector2(x, -300f), 10f, color);
         }
 
         static void Diamond(RectTransform parent, Vector2 position, float size, Color color, Vector2? anchor = null)
@@ -423,15 +462,19 @@ namespace Inanna.UI
             UIFactory.Image(rect, color);
         }
 
-        InventorySlot BuildInventorySlot(RectTransform parent, string objectName, Vector2 position, string label)
+        InventorySlot BuildInventorySlot(RectTransform parent, int page, SlotKind kind, string objectName, Vector2 position, string label)
         {
             RectTransform rect = UIFactory.Rect(objectName, parent, Center, Center, position, Vector2.one * InventorySlotSize);
             var slot = new InventorySlot
             {
+                Page = page,
+                Kind = kind,
                 Rect = rect,
                 Disc = UIFactory.Image(UIFactory.Stretch("Disc", rect, 6f), new Color(0.07f, 0.08f, 0.11f, 1f), UIFactory.Circle),
                 Frame = UIFactory.Image(UIFactory.Stretch("Frame", rect), new Color(0.6f, 0.52f, 0.36f, 1f), UIFactory.Ring(0.04f))
             };
+            slot.Crack = UIFactory.Image(UIFactory.Stretch("Crack", rect, 2f), new Color(0.62f, 0.55f, 0.42f, 0.9f), CrackSprite);
+            slot.Crack.enabled = false;
             slot.Label = UIFactory.Text(UIFactory.Stretch("Label", rect, 16f), label, 19f, Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
             slot.Tag = UIFactory.Text(UIFactory.Rect("Tag", rect, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), new Vector2(0f, -8f),
                 new Vector2(190f, 28f)), "", 15f, UIFactory.MutedText, TextAlignmentOptions.Center, FontStyles.Bold);
@@ -439,8 +482,96 @@ namespace Inanna.UI
             return slot;
         }
 
+        /// <summary>Rachaduras irregulares saindo de um ponto de impacto, recortadas no círculo do espaço.</summary>
+        static Sprite CrackSprite
+        {
+            get
+            {
+                if (_crackSprite) return _crackSprite;
+                const int size = 256;
+                var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "Runtime_Crack", wrapMode = TextureWrapMode.Clamp };
+                var pixels = new Color32[size * size];
+                var random = new System.Random(7);
+                Vector2 impact = new(size * 0.42f, size * 0.58f);
+
+                void Line(Vector2 a, Vector2 b, float width)
+                {
+                    int steps = Mathf.CeilToInt(Vector2.Distance(a, b));
+                    int r = Mathf.CeilToInt(width);
+                    for (int i = 0; i <= steps; i++)
+                    {
+                        Vector2 p = Vector2.Lerp(a, b, steps == 0 ? 0f : (float)i / steps);
+                        for (int dx = -r; dx <= r; dx++)
+                        for (int dy = -r; dy <= r; dy++)
+                        {
+                            int x = Mathf.RoundToInt(p.x) + dx, y = Mathf.RoundToInt(p.y) + dy;
+                            if (x < 0 || y < 0 || x >= size || y >= size) continue;
+                            float d = new Vector2(dx, dy).magnitude;
+                            if (d > width) continue;
+                            if (new Vector2(x - size * 0.5f, y - size * 0.5f).magnitude > size * 0.47f) continue;
+                            byte alpha = (byte)Mathf.Clamp(255f * (1.2f - d / Mathf.Max(1f, width)), 0f, 255f);
+                            int index = y * size + x;
+                            if (pixels[index].a < alpha) pixels[index] = new Color32(255, 255, 255, alpha);
+                        }
+                    }
+                }
+
+                void Stroke(Vector2 from, float angle, float length, float width, int depth)
+                {
+                    Vector2 point = from;
+                    float travelled = 0f;
+                    while (travelled < length)
+                    {
+                        angle += (float)(random.NextDouble() - 0.5) * 0.9f;
+                        float step = 6f + (float)random.NextDouble() * 8f;
+                        Vector2 next = point + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * step;
+                        Line(point, next, width);
+                        point = next;
+                        travelled += step;
+                        width = Mathf.Max(1f, width * 0.93f);
+                        if (depth < 2 && random.NextDouble() < 0.12)
+                            Stroke(point, angle + (random.NextDouble() < 0.5 ? -1f : 1f) * (0.5f + (float)random.NextDouble() * 0.6f),
+                                length * 0.45f, width * 0.75f, depth + 1);
+                    }
+                }
+
+                const int branches = 7;
+                for (int i = 0; i < branches; i++)
+                {
+                    float angle = i * Mathf.PI * 2f / branches + (float)(random.NextDouble() - 0.5) * 0.7f;
+                    Stroke(impact, angle, 90f + (float)random.NextDouble() * 70f, 3.2f, 0);
+                }
+                texture.SetPixels32(pixels);
+                texture.Apply();
+                return _crackSprite = Sprite.Create(texture, new UnityEngine.Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f));
+            }
+        }
+
+        void ShowPage(int page)
+        {
+            _page = Mathf.Clamp(page, 0, _pages.Count - 1);
+            for (int i = 0; i < _pages.Count; i++) _pages[i].SetActive(i == _page);
+            for (int i = 0; i < _tabs.Count; i++)
+            {
+                bool active = i == _page;
+                _tabs[i].Back.color = active ? new Color(0.2f, 0.16f, 0.09f, 0.95f) : new Color(0.04f, 0.045f, 0.06f, 0.9f);
+                _tabs[i].Text.color = active ? UIFactory.Gold : UIFactory.MutedText;
+            }
+            if (_inventorySlots.Count == 0 || _inventorySlots[_selectedSlot].Page == _page) return;
+            _selectedSlot = _inventorySlots.FindIndex(slot => slot.Page == _page);
+            if (_cursor) _cursor.anchoredPosition = _inventorySlots[_selectedSlot].Rect.anchoredPosition;
+        }
+
         void NavigateInventory()
         {
+            Keyboard keyboard = Keyboard.current;
+            Gamepad gamepad = Gamepad.current;
+            if ((keyboard != null && keyboard.qKey.wasPressedThisFrame) || (gamepad != null && gamepad.leftShoulder.wasPressedThisFrame))
+                ShowPage((_page + _pages.Count - 1) % _pages.Count);
+            if ((keyboard != null && (keyboard.eKey.wasPressedThisFrame || keyboard.tabKey.wasPressedThisFrame)) ||
+                (gamepad != null && gamepad.rightShoulder.wasPressedThisFrame))
+                ShowPage((_page + 1) % _pages.Count);
+
             Vector2 direction = ReadNavigation();
             if (direction != Vector2.zero) MoveSelection(direction);
 
@@ -452,15 +583,18 @@ namespace Inanna.UI
                 {
                     _lastMouse = position;
                     for (int i = 0; i < _inventorySlots.Count; i++)
-                        if (RectTransformUtility.RectangleContainsScreenPoint(_inventorySlots[i].Rect, position, null)) _selectedSlot = i;
+                        if (_inventorySlots[i].Page == _page &&
+                            RectTransformUtility.RectangleContainsScreenPoint(_inventorySlots[i].Rect, position, null)) _selectedSlot = i;
                 }
-                if (mouse.leftButton.wasPressedThisFrame &&
-                    RectTransformUtility.RectangleContainsScreenPoint(_inventorySlots[_selectedSlot].Rect, position, null))
-                    ConfirmSelection();
+                if (mouse.leftButton.wasPressedThisFrame)
+                {
+                    for (int i = 0; i < _tabs.Count; i++)
+                        if (RectTransformUtility.RectangleContainsScreenPoint(_tabs[i].Rect, position, null)) ShowPage(i);
+                    if (RectTransformUtility.RectangleContainsScreenPoint(_inventorySlots[_selectedSlot].Rect, position, null))
+                        ConfirmSelection();
+                }
             }
 
-            Keyboard keyboard = Keyboard.current;
-            Gamepad gamepad = Gamepad.current;
             if ((keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)) ||
                 (gamepad != null && gamepad.buttonSouth.wasPressedThisFrame))
                 ConfirmSelection();
@@ -493,7 +627,7 @@ namespace Inanna.UI
             return Mathf.Abs(stick.x) > Mathf.Abs(stick.y) ? new Vector2(Mathf.Sign(stick.x), 0f) : new Vector2(0f, Mathf.Sign(stick.y));
         }
 
-        /// <summary>Escolhe o espaço mais próximo na direção pedida, priorizando os alinhados.</summary>
+        /// <summary>Escolhe o espaço mais próximo na direção pedida, dentro da página aberta.</summary>
         void MoveSelection(Vector2 direction)
         {
             Vector2 from = _inventorySlots[_selectedSlot].Rect.anchoredPosition;
@@ -501,7 +635,7 @@ namespace Inanna.UI
             float bestScore = float.MaxValue;
             for (int i = 0; i < _inventorySlots.Count; i++)
             {
-                if (i == _selectedSlot) continue;
+                if (i == _selectedSlot || _inventorySlots[i].Page != _page) continue;
                 Vector2 offset = _inventorySlots[i].Rect.anchoredPosition - from;
                 float along = Vector2.Dot(offset, direction);
                 if (along <= 1f) continue;
@@ -519,9 +653,15 @@ namespace Inanna.UI
         void ConfirmSelection()
         {
             InventorySlot slot = _inventorySlots[_selectedSlot];
-            if (!slot.IsPotion || !inventory || inventory.Count(slot.Potion) <= 0) return;
+            if (slot.Kind != SlotKind.Potion || !inventory || inventory.Count(slot.Potion) <= 0) return;
             inventory.Select(slot.Potion);
         }
+
+        bool IsAvailable(InventorySlot slot) => slot.Kind == SlotKind.Potion
+            ? inventory && inventory.Count(slot.Potion) > 0
+            : slot.Permanent || PlayerSession.HasMe(slot.Me);
+
+        static bool IsGivenUp(InventorySlot slot) => slot.Kind != SlotKind.Potion && !slot.Permanent && !PlayerSession.HasMe(slot.Me);
 
         void UpdateInventory()
         {
@@ -529,28 +669,33 @@ namespace Inanna.UI
             for (int i = 0; i < _inventorySlots.Count; i++)
             {
                 InventorySlot slot = _inventorySlots[i];
+                if (slot.Page != _page) continue;
                 bool selected = i == _selectedSlot;
-                bool available;
-                if (slot.IsPotion)
+                bool available = IsAvailable(slot);
+                bool givenUp = IsGivenUp(slot);
+                if (slot.Kind == SlotKind.Potion)
                 {
                     int count = inventory ? inventory.Count(slot.Potion) : 0;
                     int max = inventory ? (slot.Potion == PotionType.Flask ? inventory.MaxFlasks : inventory.MaxRemnants) : 0;
-                    available = count > 0;
                     bool active = inventory && inventory.Selected == slot.Potion && available;
                     slot.Tag.text = active ? $"{count} / {max}   ·   ATIVA" : $"{count} / {max}";
                     slot.Tag.color = active ? UIFactory.Gold : UIFactory.MutedText;
                 }
                 else
                 {
-                    available = PlayerSession.HasMe(slot.Me);
-                    slot.Tag.text = available ? "" : "ENTREGUE";
-                    slot.Tag.color = new Color(0.45f, 0.47f, 0.52f, 1f);
+                    slot.Tag.text = slot.Permanent ? "PRINCIPAL" : "";
+                    slot.Tag.color = UIFactory.MutedText;
                 }
 
-                slot.Disc.color = available ? new Color(0.09f, 0.1f, 0.14f, 1f) : new Color(0.035f, 0.04f, 0.05f, 1f);
-                slot.Label.color = available ? Color.white : new Color(0.4f, 0.42f, 0.46f, 1f);
-                Color frame = available ? new Color(0.6f, 0.52f, 0.36f, 1f) : new Color(0.25f, 0.25f, 0.28f, 1f);
-                if (selected) frame = Color.Lerp(frame, new Color(1f, 0.92f, 0.65f, 1f), 0.7f);
+                // Me entregue: a caixa fica escura e rachada.
+                slot.Crack.enabled = givenUp;
+                slot.Disc.color = givenUp ? new Color(0.025f, 0.027f, 0.034f, 1f)
+                    : available ? new Color(0.09f, 0.1f, 0.14f, 1f) : new Color(0.05f, 0.055f, 0.07f, 1f);
+                slot.Label.color = givenUp ? new Color(0.36f, 0.33f, 0.3f, 1f)
+                    : available ? Color.white : new Color(0.45f, 0.47f, 0.51f, 1f);
+                Color frame = givenUp ? new Color(0.3f, 0.27f, 0.22f, 1f)
+                    : available ? new Color(0.6f, 0.52f, 0.36f, 1f) : new Color(0.3f, 0.3f, 0.33f, 1f);
+                if (selected) frame = Color.Lerp(frame, new Color(1f, 0.92f, 0.65f, 1f), 0.6f);
                 slot.Frame.color = frame;
                 float scale = Mathf.MoveTowards(slot.Rect.localScale.x, selected ? 1.08f : 1f, Time.unscaledDeltaTime * 1.5f);
                 slot.Rect.localScale = Vector3.one * scale;
@@ -572,7 +717,7 @@ namespace Inanna.UI
         {
             _descriptionTitle.text = slot.Title;
             _descriptionBody.text = slot.Description;
-            if (slot.IsPotion)
+            if (slot.Kind == SlotKind.Potion)
             {
                 int count = inventory ? inventory.Count(slot.Potion) : 0;
                 int max = inventory ? (slot.Potion == PotionType.Flask ? inventory.MaxFlasks : inventory.MaxRemnants) : 0;
@@ -581,14 +726,13 @@ namespace Inanna.UI
                 _descriptionStatus.color = count > 0 ? UIFactory.Gold : UIFactory.MutedText;
                 float heal = inventory ? inventory.HealAmount(slot.Potion) : 0f;
                 _descriptionExtra.text = heal > 0f ? $"Restaura {Mathf.RoundToInt(heal)} de vida." : "";
+                return;
             }
-            else
-            {
-                bool owned = PlayerSession.HasMe(slot.Me);
-                _descriptionStatus.text = owned ? "EM POSSE" : $"ENTREGUE NO {slot.Gate}º PORTÃO";
-                _descriptionStatus.color = owned ? UIFactory.Gold : new Color(0.55f, 0.57f, 0.62f, 1f);
-                _descriptionExtra.text = "";
-            }
+
+            bool givenUp = IsGivenUp(slot);
+            _descriptionStatus.text = slot.Permanent ? "ARMA PRINCIPAL" : givenUp ? $"ENTREGUE NO {slot.Gate}º PORTÃO" : "EM POSSE";
+            _descriptionStatus.color = givenUp ? new Color(0.55f, 0.57f, 0.62f, 1f) : UIFactory.Gold;
+            _descriptionExtra.text = givenUp ? "" : slot.Extra ?? "";
         }
     }
 }
