@@ -19,6 +19,8 @@ namespace Inanna.Levels
         enum State { Waiting, Locked, Cleared }
 
         const float CheckInterval = 0.25f;
+        const float FloorBandBottom = 2f;
+        const float FloorBandTop = 0.5f;
 
         [Tooltip("Componentes que implementam ILockable (ex.: RoomGate) nas passagens da sala.")]
         [SerializeField] MonoBehaviour[] gates = Array.Empty<MonoBehaviour>();
@@ -128,7 +130,7 @@ namespace Inanna.Levels
             for (int i = 0; i < count; i++)
             {
                 var health = _overlapBuffer[i].GetComponentInParent<Health>();
-                if (health && !health.IsDead && !_enemies.Contains(health)) _enemies.Add(health);
+                if (health && !health.IsDead && IsInside(health) && !_enemies.Contains(health)) _enemies.Add(health);
             }
         }
 
@@ -136,8 +138,17 @@ namespace Inanna.Levels
         bool HasLivingEnemies()
         {
             foreach (var enemy in _enemies)
-                if (enemy && !enemy.IsDead) return true;
+                if (enemy && !enemy.IsDead && IsInside(enemy)) return true;
             return false;
+        }
+
+        bool IsInside(Health enemy)
+        {
+            var room = RoomBounds;
+            var p = enemy.transform.position;
+            return p.x >= room.min.x && p.x <= room.max.x
+                && p.z >= room.min.z && p.z <= room.max.z
+                && p.y >= room.min.y - FloorBandBottom && p.y <= room.max.y + FloorBandTop;
         }
 
         void Clear()
