@@ -64,6 +64,9 @@ namespace Inanna.Levels
             }
         }
 
+        /// <summary>Disparado uma vez, quando a sala é vencida (ex.: acende um braseiro).</summary>
+        public event Action Cleared;
+
         public bool IsCleared => _state == State.Cleared;
         public bool StartsOnPlayerEnter => startOnPlayerEnter;
 
@@ -138,6 +141,7 @@ namespace Inanna.Levels
             _state = State.Cleared;
             foreach (var gate in Gates) gate.Unlock();
             onCleared.Invoke();
+            Cleared?.Invoke();
         }
 
         void OnValidate()
