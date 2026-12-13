@@ -249,7 +249,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f10d41aeea4aff34ca41d348cc0da51b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.Health
-  maxHealth: 1200
+  maxHealth: 960
   invulnerabilityTime: 0
 --- !u!114 &4711148774167052325
 MonoBehaviour:

@@ -537,11 +537,12 @@ MonoBehaviour:
   melee: {fileID: 0}
   distance: 4.5
   duration: 0.18
-  cooldown: 1
+  cooldown: 0.3
   enemyMask:
     serializedVersion: 2
     m_Bits: 2048
   ghostTrail: {fileID: 1283538243815087440}
+  iFrames: 1
 --- !u!114 &2511298275114338271
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -15,6 +15,8 @@ namespace Inanna.Player
         [SerializeField] float cooldown = 1f;
         [SerializeField] LayerMask enemyMask = 1 << 11;
         [SerializeField] PlayerGhostTrail ghostTrail;
+        [Tooltip("Invulnerável durante o dash inteiro.")]
+        [SerializeField] bool iFrames = true;
 
         public bool IsDashing { get; private set; }
         public float CooldownRemaining => Mathf.Max(0f, _readyAt - Time.time);
@@ -32,6 +34,7 @@ namespace Inanna.Player
         CharacterController _controller;
         PlayerProgress _progress;
         PotionUser _potions;
+        Health _health;
         Vector3 _direction;
         float _elapsed;
         float _readyAt;
@@ -47,6 +50,7 @@ namespace Inanna.Player
             _playerColliders = GetComponentsInChildren<Collider>(true);
             _progress = GetComponent<PlayerProgress>();
             _potions = GetComponent<PotionUser>();
+            _health = GetComponent<Health>();
         }
 
         void Update()
@@ -84,6 +88,7 @@ namespace Inanna.Player
             _dashDistance = distance * (_progress && _progress.HasMantle ? 1.12f : 1f);
             motor.SetDashVelocity(_direction * (_dashDistance / duration));
             if (ghostTrail) ghostTrail.Play(duration);
+            if (iFrames && _health) _health.Invulnerable = true;
             PhaseNearbyEnemies();
         }
 
@@ -109,6 +114,7 @@ namespace Inanna.Player
         void EndDash()
         {
             IsDashing = false;
+            if (_health) _health.Invulnerable = false;
             motor.EndDash();
             RestoreCollisions();
             _readyAt = Time.time + cooldown;
