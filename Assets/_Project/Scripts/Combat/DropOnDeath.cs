@@ -14,6 +14,9 @@ namespace Inanna.Combat
     [RequireComponent(typeof(Health))]
     public class DropOnDeath : MonoBehaviour
     {
+        [Header("Animação de morte")]
+        [SerializeField, Min(0f)]
+        float deathAnimationDuration = 0f;
         [Range(0f, 1f)] [SerializeField] float remnantDropChance = 1f;
 
         [Header("Efeito (provisório)")]
@@ -72,6 +75,12 @@ namespace Inanna.Combat
                 if (canvas) canvas.enabled = false;
 
             if (keepBody) return;
+
+            if (deathAnimationDuration > 0f)
+            {
+                Destroy(gameObject, deathAnimationDuration);
+                return;
+            }
 
             foreach (Renderer visual in GetComponentsInChildren<Renderer>(true))
                 if (visual) visual.enabled = false;

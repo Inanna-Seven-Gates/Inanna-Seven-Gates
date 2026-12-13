@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 6738421941384914692}
   - component: {fileID: 634027072497021052}
   - component: {fileID: 7578688439259730580}
+  - component: {fileID: 2483343563917509303}
   m_Layer: 11
   m_Name: I_Errante
   m_TagString: Untagged
@@ -37,7 +38,8 @@ Transform:
   m_LocalPosition: {x: 2, y: 1.05, z: 26.5}
   m_LocalScale: {x: 0.9, y: 1, z: 0.9}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1203289388001163044}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3989415921173523993
@@ -78,7 +80,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 790112091702457851}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -193,10 +195,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 545df4d1e50cf97449911e47f2460a26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.DropOnDeath
+  deathAnimationDuration: 1.9
   remnantDropChance: 0.05
   spawnSpectralFx: 1
   fxColor: {r: 0.45, g: 1, b: 0.8, a: 1}
   fxHeight: 1
+  keepBody: 0
 --- !u!114 &634027072497021052
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -219,6 +223,11 @@ MonoBehaviour:
   obstructionMask:
     serializedVersion: 2
     m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
@@ -230,12 +239,17 @@ MonoBehaviour:
   hitboxDuration: 0.15
   flankRadius: 0.9
   attackAngle: 70
-  showAttackTelegraph: 1
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
-
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &7578688439259730580
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -250,3 +264,107 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.EnemyHitFeedback
   hitstunDuration: 0.14
   flashDuration: 0.09
+--- !u!114 &2483343563917509303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790112091702457851}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4a0b921312545b4fa3cbefb8ce68a07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.EnemyAnimationController
+  animator: {fileID: 5067356099157667166}
+--- !u!1001 &1673166631682117839
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 3778286662422817749}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.0547081
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.0547081
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.0547081
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.017
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.001
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.016593
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+      propertyPath: m_Name
+      value: Skeleton_Warrior
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: fb6a12b4851996f409c51d498da8d8f6, type: 2}
+    - target: {fileID: 5866666021909216657, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+--- !u!4 &1203289388001163044 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+  m_PrefabInstance: {fileID: 1673166631682117839}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &5067356099157667166 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
+  m_PrefabInstance: {fileID: 1673166631682117839}
+  m_PrefabAsset: {fileID: 0}

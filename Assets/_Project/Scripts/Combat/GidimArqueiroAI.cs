@@ -31,9 +31,11 @@ namespace Inanna.Combat
         Color _bowBaseColor = Color.white;
 
         protected override bool InterruptedByHits => true;
+        private EnemyAnimationController animationController;
 
         void Awake()
         {
+            animationController = GetComponent<EnemyAnimationController>();
             InitializeBase(moveSpeed, 0.2f);
             Transform bow = transform.Find("BowGreybox");
             if (bow) _bow = bow.GetComponent<Renderer>();
@@ -84,14 +86,40 @@ namespace Inanna.Combat
         IEnumerator Shoot()
         {
             StopAgent(false);
-            yield return Windup(telegraphDuration, 1f, SetBowGlow);
-            SetBowGlow(0f);
-            if (ActionInterrupted || !HasLineOfSight() || PlayerDistance > attackRange + 1f) yield break;
 
-            Vector3 origin = transform.position + Vector3.up * 0.65f + transform.forward * 0.4f;
-            Vector3 target = player.position + Vector3.up * 0.8f;
-            GidimArrowProjectile.Spawn(origin, target - origin, projectileSpeed, damage, arrowTravelDistance, arrowHitRadius, arrowColor);
+            animationController?.PlayBowDraw();
+
+            yield return Windup(
+                telegraphDuration, 1f, SetBowGlow
+            );
+
+            SetBowGlow(0f);
+
+            if (ActionInterrupted || !HasLineOfSight()
+                || PlayerDistance > attackRange + 1f)
+                yield break;
+
+            animationController?.PlayBowRelease();
+
+            Vector3 origin = transform.position
+                + Vector3.up * 0.65f
+                + transform.forward * 0.4f;
+
+            Vector3 target = player.position
+                + Vector3.up * 0.8f;
+
+            GidimArrowProjectile.Spawn(
+                origin,
+                target - origin,
+                projectileSpeed,
+                damage,
+                arrowTravelDistance,
+                arrowHitRadius,
+                arrowColor
+            );
+
             _nextAttack = Time.time + attackCooldown;
+
             yield return new WaitForSeconds(0.25f);
         }
 
@@ -111,8 +139,12 @@ namespace Inanna.Combat
 
         protected override void OnActionFinished()
         {
+            animationController?.EndBowAttack();
+
             SetBowGlow(0f);
-            if (_nextAttack < Time.time) _nextAttack = Time.time + 0.5f;
+
+            if (_nextAttack < Time.time)
+                _nextAttack = Time.time + 0.5f;
         }
     }
 }
