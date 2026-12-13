@@ -354,25 +354,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 9835465}
-  animator: {fileID: 0}
   health: {fileID: 9835464}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &9835464
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -667,25 +683,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 23582785}
-  animator: {fileID: 0}
   health: {fileID: 23582784}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &23582784
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1276,6 +1308,103 @@ Transform:
   - {fileID: 1221439373}
   m_Father: {fileID: 960629390}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &82099109
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8314078317639618478, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
+      propertyPath: m_Name
+      value: GameCanvas
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
 --- !u!1 &95533373
 GameObject:
   m_ObjectHideFlags: 0
@@ -2594,25 +2723,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 168122877}
-  animator: {fileID: 0}
   health: {fileID: 168122876}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &168122876 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7579845040929000788, guid: 40b7b54def9346f43885d4730a96fe30, type: 3}
@@ -2681,6 +2826,7 @@ GameObject:
   - component: {fileID: 192805266}
   - component: {fileID: 192805265}
   - component: {fileID: 192805264}
+  - component: {fileID: 192805267}
   m_Layer: 9
   m_Name: Mausoleu_-33.6
   m_TagString: Untagged
@@ -2698,7 +2844,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 24.86, y: 1.2, z: 34.7}
-  m_LocalScale: {x: 6.199999, y: 2.4, z: 2.2799988}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 683184532}
@@ -2728,7 +2874,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: ec31d01a0ff594851ae17cd734828146, type: 2}
+  - {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2771,7 +2917,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Size: {x: 6.199999, y: 2.4, z: 2.2799988}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!33 &192805266
 MeshFilter:
@@ -2780,7 +2926,21 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 192805262}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 0}
+--- !u!114 &192805267
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 192805262}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9fce1d343933014bb537b60fd813ff9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.ModularWall
+  piece: {fileID: 919132149155446097, guid: 0bba35c35a3d61d4aad48698eed859e8, type: 3}
+  baked: {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
 --- !u!1001 &201010933
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4129,25 +4289,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 322608262}
-  animator: {fileID: 0}
   health: {fileID: 322608261}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &322608261
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5539,6 +5715,7 @@ MonoBehaviour:
   playerMask:
     serializedVersion: 2
     m_Bits: 1024
+  passDistance: 1.8
 --- !u!65 &379754616
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6023,25 +6200,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 389839393}
-  animator: {fileID: 0}
   health: {fileID: 389839392}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &389839392
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6342,23 +6535,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1447499995
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 403731974}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5542921e8456b764db6f18fa9ccc46ef, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.Chest
-  interactRadius: 2
-  openedColor: {r: 0.25, g: 0.22, b: 0.2, a: 1}
-  remnantFxColor: {r: 0.45, g: 1, b: 0.8, a: 1}
-  openPrompt: "E  \u2014  Abrir ba\xFA"
-  fullPrompt: "Restos de \xC1gua cheios"
 --- !u!4 &403731975
 Transform:
   m_ObjectHideFlags: 0
@@ -8971,25 +9147,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 559966088}
-  animator: {fileID: 0}
   health: {fileID: 559966087}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &559966087
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9231,25 +9423,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 590136033}
-  animator: {fileID: 0}
   health: {fileID: 590136032}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &590136032 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7579845040929000788, guid: 1b3e5ed2b44d4a80b9dc3dfc7c293e52, type: 3}
@@ -9423,25 +9631,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 595770655}
-  animator: {fileID: 0}
   health: {fileID: 595770654}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &595770654
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9768,25 +9992,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 634175480}
-  animator: {fileID: 0}
   health: {fileID: 634175479}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &634175479
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10327,25 +10567,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 688132261}
-  animator: {fileID: 0}
   health: {fileID: 688132260}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &688132260
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10963,25 +11219,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 765433876}
-  animator: {fileID: 0}
   health: {fileID: 765433875}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &765433875
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11239,25 +11511,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 770975247}
-  animator: {fileID: 0}
   health: {fileID: 770975246}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &770975246
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12220,25 +12508,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 834782296}
-  animator: {fileID: 0}
   health: {fileID: 834782295}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &834782295
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12450,25 +12754,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 844331634}
-  animator: {fileID: 0}
   health: {fileID: 844331633}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &844331633 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7579845040929000788, guid: 1b3e5ed2b44d4a80b9dc3dfc7c293e52, type: 3}
@@ -12857,25 +13177,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 874982978}
-  animator: {fileID: 0}
   health: {fileID: 874982977}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &874982977 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7579845040929000788, guid: 40b7b54def9346f43885d4730a96fe30, type: 3}
@@ -14461,7 +14797,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 790112091702457851, guid: beb79c509a833c049bf3125cb66f0fc5, type: 3}
       propertyPath: m_Name
-      value: 'I_Guerreiro_20 (Varanda)'
+      value: I_Guerreiro_20 (Varanda)
       objectReference: {fileID: 0}
     - target: {fileID: 3778286662422817749, guid: beb79c509a833c049bf3125cb66f0fc5, type: 3}
       propertyPath: m_LocalScale.x
@@ -15416,25 +15752,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 1110754256}
-  animator: {fileID: 0}
   health: {fileID: 1110754255}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &1110754255
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15787,6 +16139,7 @@ GameObject:
   - component: {fileID: 1128156856}
   - component: {fileID: 1128156855}
   - component: {fileID: 1128156854}
+  - component: {fileID: 1128156857}
   m_Layer: 9
   m_Name: Mausoleu_-3.8
   m_TagString: Untagged
@@ -15804,7 +16157,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 24.86, y: 1.2, z: 4.94}
-  m_LocalScale: {x: 6.199999, y: 2.4, z: 2.28}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 683184532}
@@ -15834,7 +16187,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: ec31d01a0ff594851ae17cd734828146, type: 2}
+  - {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -15877,7 +16230,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Size: {x: 6.199999, y: 2.4, z: 2.28}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!33 &1128156856
 MeshFilter:
@@ -15886,7 +16239,21 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1128156852}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 0}
+--- !u!114 &1128156857
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1128156852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9fce1d343933014bb537b60fd813ff9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.ModularWall
+  piece: {fileID: 919132149155446097, guid: 0bba35c35a3d61d4aad48698eed859e8, type: 3}
+  baked: {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
 --- !u!1 &1129916558
 GameObject:
   m_ObjectHideFlags: 0
@@ -16296,25 +16663,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 1163504871}
-  animator: {fileID: 0}
   health: {fileID: 1163504870}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &1163504870
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16509,6 +16892,7 @@ GameObject:
   - component: {fileID: 1184413572}
   - component: {fileID: 1184413571}
   - component: {fileID: 1184413570}
+  - component: {fileID: 1184413573}
   m_Layer: 9
   m_Name: Mausoleu_-11.9
   m_TagString: Untagged
@@ -16526,7 +16910,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 24.86, y: 1.2, z: 13.059999}
-  m_LocalScale: {x: 6.199999, y: 2.4, z: 2.2799997}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 683184532}
@@ -16556,7 +16940,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: ec31d01a0ff594851ae17cd734828146, type: 2}
+  - {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -16599,7 +16983,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Size: {x: 6.199999, y: 2.4, z: 2.2799997}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!33 &1184413572
 MeshFilter:
@@ -16608,7 +16992,21 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1184413568}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 0}
+--- !u!114 &1184413573
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1184413568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9fce1d343933014bb537b60fd813ff9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.ModularWall
+  piece: {fileID: 919132149155446097, guid: 0bba35c35a3d61d4aad48698eed859e8, type: 3}
+  baked: {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
 --- !u!1 &1208873560
 GameObject:
   m_ObjectHideFlags: 0
@@ -16887,6 +17285,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1241657070}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1274701584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1880209977}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fadedbbd515608458417acf9858bdc8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.GateOffering
+  gateNumber: 6
+  gate: {fileID: 366250591}
+  exit: {fileID: 379754615}
+  interactRadius: 2.4
+  guardRadius: 18
+  enemyMask:
+    serializedVersion: 2
+    m_Bits: 2048
+  gateSinkDuration: 1.6
+  glowColor: {r: 1, g: 0.82, b: 0.45, a: 1}
+  customLines: []
 --- !u!1 &1284933150
 GameObject:
   m_ObjectHideFlags: 0
@@ -17271,6 +17692,7 @@ GameObject:
   - component: {fileID: 1288784602}
   - component: {fileID: 1288784601}
   - component: {fileID: 1288784600}
+  - component: {fileID: 1288784603}
   m_Layer: 9
   m_Name: Mausoleu_-29.0
   m_TagString: Untagged
@@ -17288,7 +17710,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 24.86, y: 1.2, z: 30.14}
-  m_LocalScale: {x: 6.199999, y: 2.4, z: 2.2800007}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 683184532}
@@ -17318,7 +17740,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: ec31d01a0ff594851ae17cd734828146, type: 2}
+  - {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -17361,7 +17783,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Size: {x: 6.199999, y: 2.4, z: 2.2800007}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!33 &1288784602
 MeshFilter:
@@ -17370,7 +17792,21 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1288784598}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 0}
+--- !u!114 &1288784603
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1288784598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9fce1d343933014bb537b60fd813ff9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.ModularWall
+  piece: {fileID: 919132149155446097, guid: 0bba35c35a3d61d4aad48698eed859e8, type: 3}
+  baked: {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
 --- !u!1 &1295916728
 GameObject:
   m_ObjectHideFlags: 0
@@ -18017,6 +18453,7 @@ GameObject:
   - component: {fileID: 1341575203}
   - component: {fileID: 1341575202}
   - component: {fileID: 1341575201}
+  - component: {fileID: 1341575204}
   m_Layer: 9
   m_Name: Mausoleu_-24.4
   m_TagString: Untagged
@@ -18034,7 +18471,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 24.86, y: 1.2, z: 25.54}
-  m_LocalScale: {x: 6.199999, y: 2.4, z: 2.2800007}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 683184532}
@@ -18064,7 +18501,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: ec31d01a0ff594851ae17cd734828146, type: 2}
+  - {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -18107,7 +18544,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Size: {x: 6.199999, y: 2.4, z: 2.2800007}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!33 &1341575203
 MeshFilter:
@@ -18116,7 +18553,21 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1341575199}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 0}
+--- !u!114 &1341575204
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1341575199}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9fce1d343933014bb537b60fd813ff9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.ModularWall
+  piece: {fileID: 919132149155446097, guid: 0bba35c35a3d61d4aad48698eed859e8, type: 3}
+  baked: {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
 --- !u!1 &1351858235
 GameObject:
   m_ObjectHideFlags: 0
@@ -18203,25 +18654,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 1353003531}
-  animator: {fileID: 0}
   health: {fileID: 1353003530}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &1353003530
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18731,6 +19198,7 @@ GameObject:
   - component: {fileID: 1367232083}
   - component: {fileID: 1367232082}
   - component: {fileID: 1367232081}
+  - component: {fileID: 1367232084}
   m_Layer: 9
   m_Name: Mausoleu_-7.3
   m_TagString: Untagged
@@ -18748,7 +19216,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 24.86, y: 1.2, z: 8.46}
-  m_LocalScale: {x: 6.199999, y: 2.4, z: 2.2800002}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 683184532}
@@ -18778,7 +19246,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: ec31d01a0ff594851ae17cd734828146, type: 2}
+  - {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -18821,7 +19289,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Size: {x: 6.199999, y: 2.4, z: 2.2800002}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!33 &1367232083
 MeshFilter:
@@ -18830,7 +19298,21 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1367232079}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 0}
+--- !u!114 &1367232084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1367232079}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9fce1d343933014bb537b60fd813ff9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.ModularWall
+  piece: {fileID: 919132149155446097, guid: 0bba35c35a3d61d4aad48698eed859e8, type: 3}
+  baked: {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
 --- !u!1 &1389324146
 GameObject:
   m_ObjectHideFlags: 0
@@ -19213,6 +19695,23 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7cf0c13f4ab503646befe4cac64976b1, type: 3}
+--- !u!114 &1447499995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 403731974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5542921e8456b764db6f18fa9ccc46ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.Chest
+  interactRadius: 2
+  openedColor: {r: 0.25, g: 0.22, b: 0.2, a: 1}
+  remnantFxColor: {r: 0.45, g: 1, b: 0.8, a: 1}
+  openPrompt: "E  \u2014  Abrir ba\xFA"
+  fullPrompt: "Restos de \xC1gua cheios"
 --- !u!1001 &1460551673
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -19411,6 +19910,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1465914970}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &1473044807
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1880209977}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4.8, y: 4, z: 33.6}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1480936783
 GameObject:
   m_ObjectHideFlags: 0
@@ -19742,6 +20256,37 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &1498048108
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1498048109}
+  m_Layer: 0
+  m_Name: S_Salvamento_01 (corredor depois das alavancas)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1498048109
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1498048108}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 3.2, y: 0.05, z: -10.58}
+  m_LocalScale: {x: 1.2, y: 0.05, z: 1.2}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1425996032}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1506220675
 GameObject:
   m_ObjectHideFlags: 0
@@ -20403,7 +20948,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 790112091702457851, guid: 2428959ec73d4992a8bb699c5bdddbc1, type: 3}
       propertyPath: m_Name
-      value: 'I_Baluarte_35 (Mausoleus, guarda o bau)'
+      value: I_Baluarte_35 (Mausoleus, guarda o bau)
       objectReference: {fileID: 0}
     - target: {fileID: 3778286662422817749, guid: 2428959ec73d4992a8bb699c5bdddbc1, type: 3}
       propertyPath: m_LocalScale.x
@@ -20598,6 +21143,7 @@ GameObject:
   - component: {fileID: 1562593559}
   - component: {fileID: 1562593558}
   - component: {fileID: 1562593557}
+  - component: {fileID: 1562593560}
   m_Layer: 9
   m_Name: Mausoleu_-16.5
   m_TagString: Untagged
@@ -20615,7 +21161,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 24.86, y: 1.2, z: 17.619999}
-  m_LocalScale: {x: 6.199999, y: 2.4, z: 2.2800007}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 683184532}
@@ -20645,7 +21191,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: ec31d01a0ff594851ae17cd734828146, type: 2}
+  - {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -20688,7 +21234,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Size: {x: 6.199999, y: 2.4, z: 2.2800007}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!33 &1562593559
 MeshFilter:
@@ -20697,7 +21243,21 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1562593555}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 0}
+--- !u!114 &1562593560
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1562593555}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9fce1d343933014bb537b60fd813ff9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.ModularWall
+  piece: {fileID: 919132149155446097, guid: 0bba35c35a3d61d4aad48698eed859e8, type: 3}
+  baked: {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
 --- !u!1 &1577606797
 GameObject:
   m_ObjectHideFlags: 0
@@ -21380,25 +21940,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 1667074008}
-  animator: {fileID: 0}
   health: {fileID: 1667074007}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &1667074007 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7579845040929000788, guid: 1b3e5ed2b44d4a80b9dc3dfc7c293e52, type: 3}
@@ -21465,7 +22041,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 790112091702457851, guid: beb79c509a833c049bf3125cb66f0fc5, type: 3}
       propertyPath: m_Name
-      value: 'I_Guerreiro_19 (Varanda)'
+      value: I_Guerreiro_19 (Varanda)
       objectReference: {fileID: 0}
     - target: {fileID: 3778286662422817749, guid: beb79c509a833c049bf3125cb66f0fc5, type: 3}
       propertyPath: m_LocalScale.x
@@ -21548,25 +22124,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 1674788106}
-  animator: {fileID: 0}
   health: {fileID: 1674788105}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &1674788105 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7579845040929000788, guid: 40b7b54def9346f43885d4730a96fe30, type: 3}
@@ -22920,25 +23512,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 1739042703}
-  animator: {fileID: 0}
   health: {fileID: 1739042702}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &1739042702
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23055,6 +23663,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1739042699}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1753055585
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1753055586}
+  m_Layer: 0
+  m_Name: C_Comeco (vem do Portao 5)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1753055586
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1753055585}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2.94, y: 0.05, z: -49.34}
+  m_LocalScale: {x: 1.2, y: 0.05, z: 1.2}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1425996032}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1759920792
 GameObject:
   m_ObjectHideFlags: 0
@@ -23821,25 +24460,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 0}
-  animator: {fileID: 0}
   health: {fileID: 1816093813}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &1816093813 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7579845040929000788, guid: beb79c509a833c049bf3125cb66f0fc5, type: 3}
@@ -23886,6 +24541,7 @@ GameObject:
   - component: {fileID: 1817835505}
   - component: {fileID: 1817835504}
   - component: {fileID: 1817835503}
+  - component: {fileID: 1817835506}
   m_Layer: 9
   m_Name: Mausoleu_-20.8
   m_TagString: Untagged
@@ -23903,7 +24559,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 24.86, y: 1.2, z: 21.98}
-  m_LocalScale: {x: 6.199999, y: 2.4, z: 2.2800007}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 683184532}
@@ -23933,7 +24589,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: ec31d01a0ff594851ae17cd734828146, type: 2}
+  - {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -23976,7 +24632,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Size: {x: 6.199999, y: 2.4, z: 2.2800007}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!33 &1817835505
 MeshFilter:
@@ -23985,7 +24641,21 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1817835501}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 0}
+--- !u!114 &1817835506
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1817835501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9fce1d343933014bb537b60fd813ff9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.ModularWall
+  piece: {fileID: 919132149155446097, guid: 0bba35c35a3d61d4aad48698eed859e8, type: 3}
+  baked: {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
 --- !u!1 &1823573908
 GameObject:
   m_ObjectHideFlags: 0
@@ -24431,6 +25101,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 6b5810cdad0baf94dbd640150e725f48, type: 3}
   m_PrefabInstance: {fileID: 1837884927}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1850854299
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1850854300}
+  m_Layer: 0
+  m_Name: S_Salvamento_02 (pe da escada do palacio)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1850854300
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1850854299}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 7, y: 0.05, z: -7}
+  m_LocalScale: {x: 1.2, y: 0.05, z: 1.2}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1425996032}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1854692358 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3778286662422817749, guid: beb79c509a833c049bf3125cb66f0fc5, type: 3}
@@ -24690,6 +25391,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.ModularWall
   piece: {fileID: 919132149155446097, guid: 0bba35c35a3d61d4aad48698eed859e8, type: 3}
   baked: {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
+--- !u!1 &1880209977
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1473044807}
+  - component: {fileID: 1274701584}
+  m_Layer: 0
+  m_Name: Pedestal_Portao6 (entrega do me)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
 --- !u!1 &1883163941 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 790112091702457851, guid: 40b7b54def9346f43885d4730a96fe30, type: 3}
@@ -24714,25 +25432,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 1883163945}
-  animator: {fileID: 0}
   health: {fileID: 1883163944}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &1883163944 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7579845040929000788, guid: 40b7b54def9346f43885d4730a96fe30, type: 3}
@@ -25587,25 +26321,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 1916073598}
-  animator: {fileID: 0}
   health: {fileID: 1916073597}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &1916073597 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7579845040929000788, guid: 2428959ec73d4992a8bb699c5bdddbc1, type: 3}
@@ -26111,25 +26861,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 1961184000}
-  animator: {fileID: 0}
   health: {fileID: 1961183999}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &1961183999 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7579845040929000788, guid: 40b7b54def9346f43885d4730a96fe30, type: 3}
@@ -26532,25 +27298,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 1988756281}
-  animator: {fileID: 0}
   health: {fileID: 1988756280}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &1988756280
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26933,25 +27715,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 2004161693}
-  animator: {fileID: 0}
   health: {fileID: 2004161692}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &2004161692
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28068,25 +28866,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 2060303436}
-  animator: {fileID: 0}
   health: {fileID: 2060303435}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &2060303435 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7579845040929000788, guid: 40b7b54def9346f43885d4730a96fe30, type: 3}
@@ -28625,25 +29439,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 2118081789}
-  animator: {fileID: 0}
   health: {fileID: 2118081788}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &2118081788 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7579845040929000788, guid: beb79c509a833c049bf3125cb66f0fc5, type: 3}
@@ -29085,25 +29915,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.GidimErranteAI
   player: {fileID: 1945976801}
   agent: {fileID: 2135130410}
-  animator: {fileID: 0}
   health: {fileID: 2135130409}
+  hitFeedback: {fileID: 0}
+  detectionRange: 10
+  loseInterestRange: 14
+  floorHeightTolerance: 1.1
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 769
+  showAttackTelegraph: 1
+  attackAreaMaterial: {fileID: 0}
+  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
+  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
+  groundOffset: 0.04
   moveSpeed: 4.1
   damage: 8
   knockback: 0
-  detectionRange: 10
-  loseInterestRange: 14
   stabRange: 1.1
   stabTelegraph: 0.45
   verticalRange: 1.2
   verticalTelegraph: 0.55
   attackCooldown: 1.2
-  attackAngle: 70
-  showHitbox: 1
   hitboxDuration: 0.15
-  attackAreaMaterial: {fileID: 0}
-  telegraphColor: {r: 1, g: 0.65, b: 0.05, a: 0.45}
-  activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
-  groundOffset: 0.04
+  flankRadius: 0.9
+  attackAngle: 70
+  stabWidth: 0.55
+  stabLunge: 0.6
+  maxSimultaneousAttackers: 2
+  waitRadius: 2.6
+  groupRadius: 9
+  engageTimeout: 3
+  prowlAngle: 28
+  engageSpeedMultiplier: 1.2
+  hopBackChance: 0.65
+  hopBackDistance: 1.3
+  feintChance: 0.18
 --- !u!114 &2135130409
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -29362,158 +30208,6 @@ Transform:
   - {fileID: 2009760725}
   m_Father: {fileID: 960629390}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &82099109
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_Pivot.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_Pivot.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_AnchorMin.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2293897209393509072, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8314078317639618478, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
-      propertyPath: m_Name
-      value: GameCanvas
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
---- !u!1 &1880209977
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1473044807}
-  - component: {fileID: 1274701584}
-  m_Layer: 0
-  m_Name: Pedestal_Portao6 (entrega do me)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1473044807
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1880209977}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.8, y: 4, z: 33.6}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1274701584
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1880209977}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5fadedbbd515608458417acf9858bdc8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.GateOffering
-  gateNumber: 6
-  gate: {fileID: 366250591}
-  exit: {fileID: 379754615}
-  interactRadius: 2.4
-  guardRadius: 18
-  enemyMask:
-    serializedVersion: 2
-    m_Bits: 2048
-  gateSinkDuration: 1.6
-  glowColor: {r: 1, g: 0.82, b: 0.45, a: 1}
-  customLines: []
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -29527,96 +30221,3 @@ SceneRoots:
   - {fileID: 379754617}
   - {fileID: 960629390}
   - {fileID: 82099109}
---- !u!1 &1850854299
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1850854300}
-  m_Layer: 0
-  m_Name: S_Salvamento_02 (pe da escada do palacio)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1850854300
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1850854299}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7, y: 0.05, z: -7}
-  m_LocalScale: {x: 1.2, y: 0.05, z: 1.2}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1425996032}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1498048108
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1498048109}
-  m_Layer: 0
-  m_Name: S_Salvamento_01 (corredor depois das alavancas)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1498048109
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1498048108}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.2, y: 0.05, z: -10.58}
-  m_LocalScale: {x: 1.2, y: 0.05, z: 1.2}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1425996032}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1753055585
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1753055586}
-  m_Layer: 0
-  m_Name: C_Comeco (vem do Portao 5)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1753055586
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1753055585}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.94, y: 0.05, z: -49.34}
-  m_LocalScale: {x: 1.2, y: 0.05, z: 1.2}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1425996032}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
