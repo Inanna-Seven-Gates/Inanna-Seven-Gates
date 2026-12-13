@@ -47,8 +47,10 @@ namespace Inanna.Combat
         [SerializeField] float activationRange = 9f;
         [Tooltip("Multiplica a duração dos atordoamentos recebidos.")]
         [Range(0f, 1f)] [SerializeField] float stunResistance = 0.5f;
-        [Tooltip("Grava um checkpoint na posição da Inanna quando a luta começa (morrer volta direto para cá).")]
+        [Tooltip("Grava um checkpoint quando a luta começa, no último ponto em que a Inanna esteve antes de chegar na arena.")]
         [SerializeField] bool saveCheckpointOnActivate = true;
+        [Tooltip("O checkpoint fica onde a Inanna esteve pela última vez a esta distância além do alcance de ativação.")]
+        [SerializeField, Min(0f)] float checkpointBackoff = 5f;
 
         [Header("Falas")]
         [Tooltip("Conversa antes da luta. Só aparece na primeira tentativa (voltar do checkpoint pula).")]
@@ -144,6 +146,11 @@ namespace Inanna.Combat
 
             if (!Activated)
             {
+                if (PlayerAlive && PlayerDistance > activationRange + checkpointBackoff)
+                {
+                    _approachPoint = player.position;
+                    _hasApproachPoint = true;
+                }
                 if (!PlayerAlive || PlayerHidden || !IsSameFloor() || PlayerDistance > activationRange || !HasLineOfSight()) return false;
                 Activate();
             }
@@ -182,6 +189,9 @@ namespace Inanna.Combat
             return !IsHitStunned;
         }
 
+        Vector3 _approachPoint;
+        bool _hasApproachPoint;
+
         void Activate()
         {
             Activated = true;
@@ -208,7 +218,7 @@ namespace Inanna.Combat
         {
             Bar = BossHealthBar.Create(health, bossName, bossTitle);
             if (saveCheckpointOnActivate && PlayerAlive)
-                SaveSystem.SaveCheckpoint(gameObject.scene.name, player.position + Vector3.up * 0.1f);
+                SaveSystem.SaveCheckpoint(gameObject.scene.name, (_hasApproachPoint ? _approachPoint : player.position) + Vector3.up * 0.1f);
             OnActivated();
         }
 
