@@ -39221,9 +39221,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1763554854}
   - component: {fileID: 1763554856}
-  - component: {fileID: 1763554855}
   m_Layer: 0
-  m_Name: "Pedestal (pisar come\xE7a a raid)"
+  m_Name: Altar_da_Orbe (entregar a orbe desperta a raid)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39245,37 +39244,6 @@ Transform:
   - {fileID: 1748577302}
   m_Father: {fileID: 435761954}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1763554855
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1763554853}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1c87c66607e0a94458fdf9dd93cb1cda, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.KeyAltar
-  requiredKeys: []
-  playerMask:
-    serializedVersion: 2
-    m_Bits: 1024
-  onKeysPlaced:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1850856204}
-        m_TargetAssemblyTypeName: Inanna.Levels.CombatRoom, Assembly-CSharp
-        m_MethodName: BeginEncounter
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: 
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
 --- !u!65 &1763554856
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -40814,6 +40782,9 @@ MonoBehaviour:
     m_Bits: 2048
   gateSinkDuration: 1.6
   glowColor: {r: 1, g: 0.82, b: 0.45, a: 1}
+  requiredSwitches:
+  - {fileID: 1245417094}
+  lockedText: "O pedestal n\xE3o responde. O altar da orbe ainda est\xE1 vazio."
   customLines: []
 --- !u!1 &1843300843
 GameObject:
@@ -47405,6 +47376,64 @@ Transform:
   - {fileID: 503506313}
   m_Father: {fileID: 749300851}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1572893193
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1141060802}
+  - component: {fileID: 1245417094}
+  m_Layer: 0
+  m_Name: Espirito_da_Orbe (guia os encontros 1-3)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1141060802
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1572893193}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 2, z: -56}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1245417094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1572893193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d1621e304ee45dd877cec0ed7f654bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.OrbBearer
+  entranceRoom: {fileID: 141509278}
+  stages:
+  - path: {fileID: 672181590}
+    room: {fileID: 493758885}
+  - path: {fileID: 254713873}
+    room: {fileID: 255476736}
+  - path: {fileID: 904533944}
+    room: {fileID: 1223897262}
+  altar: {fileID: 1763554854}
+  raidRoom: {fileID: 1850856204}
+  enemyMask:
+    serializedVersion: 2
+    m_Bits: 2048
+  message: {fileID: 299278084}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -47419,3 +47448,4 @@ SceneRoots:
   - {fileID: 868960113}
   - {fileID: 1036088741}
   - {fileID: 1669776882}
+  - {fileID: 1141060802}

@@ -67,6 +67,9 @@ namespace Inanna.Levels
         /// <summary>Disparado uma vez, quando a sala é vencida (ex.: acende um braseiro).</summary>
         public event Action Cleared;
 
+        /// <summary>Disparado junto com o onPlayerEntered, antes da busca por inimigos.</summary>
+        public event Action PlayerEntered;
+
         public bool IsCleared => _state == State.Cleared;
         public bool StartsOnPlayerEnter => startOnPlayerEnter;
 
@@ -98,6 +101,7 @@ namespace Inanna.Levels
         {
             _state = State.Locked;
             onPlayerEntered.Invoke();
+            PlayerEntered?.Invoke();
             // Espera um passo de física para pegar inimigos criados no onPlayerEntered.
             yield return new WaitForFixedUpdate();
 
