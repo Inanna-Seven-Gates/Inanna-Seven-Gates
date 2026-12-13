@@ -537,7 +537,7 @@ MonoBehaviour:
   melee: {fileID: 0}
   distance: 4.5
   duration: 0.18
-  cooldown: 0.3
+  cooldown: 0.5
   enemyMask:
     serializedVersion: 2
     m_Bits: 2048
