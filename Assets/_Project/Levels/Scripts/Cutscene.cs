@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
@@ -107,7 +108,8 @@ namespace Inanna.Levels
 
     /// <summary>
     /// Peças das cutscenes, usadas pelo <see cref="Cutscene"/> e por código (entrega do me, passagem do portão).
-    /// Tira o controle da Inanna, desliga o seguir da câmera quando ela é movida e desenha as faixas pretas e o fade.
+    /// Tira o controle da Inanna, esconde a interface, desliga o seguir da câmera quando ela é movida e desenha as
+    /// faixas pretas e o fade.
     /// </summary>
     public static class CutsceneDirector
     {
@@ -120,6 +122,7 @@ namespace Inanna.Levels
         static PlayerMotor _motor;
         static Health _health;
         static Overlay _overlay;
+        static readonly List<Canvas> HiddenCanvases = new();
 
         public static bool IsPlaying { get; private set; }
 
@@ -137,6 +140,7 @@ namespace Inanna.Levels
             _follow = cam ? cam.GetComponent<IsometricCameraFollow>() : null;
             if (_camera && _player) _offset = _camera.position - _player.position;
             EnsureOverlay().Bars = letterbox ? 1f : 0f;
+            HideInterface();
         }
 
         public static void End()
@@ -148,6 +152,25 @@ namespace Inanna.Levels
             if (_health) _health.Invulnerable = false;
             if (_follow) _follow.enabled = true;
             if (_overlay) _overlay.Bars = 0f;
+            ShowInterface();
+        }
+
+        static void HideInterface()
+        {
+            HiddenCanvases.Clear();
+            foreach (Canvas canvas in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (!canvas.isRootCanvas || !canvas.enabled || canvas.GetComponent<DialogueBox>()) continue;
+                canvas.enabled = false;
+                HiddenCanvases.Add(canvas);
+            }
+        }
+
+        static void ShowInterface()
+        {
+            foreach (Canvas canvas in HiddenCanvases)
+                if (canvas) canvas.enabled = true;
+            HiddenCanvases.Clear();
         }
 
         public static IEnumerator CameraTo(Vector3 focus, float seconds, float zoom = 1f)
@@ -257,6 +280,7 @@ namespace Inanna.Levels
             void OnSceneLoaded(Scene scene, LoadSceneMode mode)
             {
                 IsPlaying = false;
+                ShowInterface();
                 Bars = 0f;
                 _shownBars = 0f;
                 if (!FadeInAfterLoad)
