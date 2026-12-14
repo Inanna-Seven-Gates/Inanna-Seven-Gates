@@ -218,6 +218,13 @@ namespace Inanna.Combat
         float _baseSpeed;
 
         /// <summary>Usado pela patrulha: anda até o ponto numa fração da velocidade normal.</summary>
+        /// <summary>Passa a perseguir a Inanna na hora, mesmo de longe (ex.: enlutados quando o funeral é profanado).</summary>
+        public void Alert(float minimumInterestRange = 0f)
+        {
+            if (minimumInterestRange > 0f) loseInterestRange = Mathf.Max(loseInterestRange, minimumInterestRange);
+            if (player || FindPlayer()) _hasTarget = true;
+        }
+
         public bool GuardMoveTo(Vector3 destination, float speedMultiplier)
         {
             if (agent) agent.speed = _baseSpeed * SpeedVariance * speedMultiplier;
