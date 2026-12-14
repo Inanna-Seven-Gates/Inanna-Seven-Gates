@@ -178,7 +178,7 @@ namespace Inanna.Levels
                 3 => new List<DialogueLine>
                 {
                     new(pedestal, "Nenhuma fronteira divina separa a ordem do pó de Arali. Entrega o elo sem começo nem fim que sela a tua lei, pois no abismo nenhum ciclo torna a começar."),
-                    new(inanna, "Meu anel, meu domínio..."),
+                    new(inanna, "Meu anel, meu domínio... Sem ele no topo do cetro, meus golpes perdem a onda que atordoava os espectros em volta. Que venham todos de uma vez!"),
                 },
                 4 => new List<DialogueLine>
                 {
@@ -198,6 +198,7 @@ namespace Inanna.Levels
                 _ => new List<DialogueLine>
                 {
                     new(pedestal, "Nada do que te cobre pertence a este reino. Despe o último véu da tua glória divina. Diante do Trono de Arali, toda grandeza deve apresentar-se nua."),
+                    new(inanna, "Meu manto real... Sem ele, não me resta nenhuma defesa divina contra a fúria desse lugar. Entrarei despida diante de Ereshkigal, se for preciso!"),
                 },
             };
         }
