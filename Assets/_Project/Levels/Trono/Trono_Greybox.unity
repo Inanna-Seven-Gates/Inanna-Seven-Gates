@@ -340,14 +340,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.CreditsRoll
   text: "INANNA: SEVEN GATES\nCap\xEDtulo 1 \u2014 A Descida\n\n\n\"Ningu\xE9m volta
-    do Arali sem deixar algu\xE9m no seu lugar.\"\n\u2014 Ereshkigal\n\n\nCoordena\xE7\xE3o
-    e builds\n[nome]\n\nPlayer\n[nome]\n\nHabilidades, perda e HUD\n[nome]\n\nInimigos\n[nome]\n\nNeti\n[nome]\n\nLevel
-    design e ilumina\xE7\xE3o\n[nome]\n\nHist\xF3ria, som e menus\n[nome]\n\n\n\"Sete
-    port\xF5es voc\xEA atravessou. O oitavo \xE9 o meu.\"\n\u2014 Ereshkigal\n\n\nEfeitos
-    sonoros\nKenney (kenney.nl)\nCorrentes: Hitrison e KVV Audio (freesound.org)\n\nM\xFAsica\nDungeon
-    Ambience \u2014 yd\nDetermined Pursuit \u2014 Emma_MA\nEpic Boss Battle \u2014
-    Juhani Junkala\n\n\nBaseado no mito sum\xE9rio\nA Descida de Inanna\n\n\n\n\"Durma,
-    irm\xE3. O c\xE9u pode esperar.\"\n\u2014 Ereshkigal"
+    do Arali sem deixar algu\xE9m no seu lugar.\"\n\u2014 Ereshkigal\n\n\nGame design
+    e documenta\xE7\xE3o\nVitor Igor\n\nPrograma\xE7\xE3o\nJairo\nOdilon Pontes\n\nLevel
+    design e ilumina\xE7\xE3o\nJo\xE3o Pedro Rodrigues\n\nArte e anima\xE7\xE3o\nAndrew\n\nSound
+    design\nGabriel Rosas\n\n\n\"Sete port\xF5es voc\xEA atravessou. O oitavo \xE9
+    o meu.\"\n\u2014 Ereshkigal\n\n\nEfeitos sonoros\nKenney (kenney.nl)\nCorrentes:
+    Hitrison e KVV Audio (freesound.org)\n\nM\xFAsica\nDungeon Ambience \u2014 yd\nDetermined
+    Pursuit \u2014 Emma_MA\nEpic Boss Battle \u2014 Juhani Junkala\n\n\nBaseado no
+    mito sum\xE9rio\nA Descida de Inanna\n\n\n\n\"Durma, irm\xE3. O c\xE9u pode esperar.\"\n\u2014
+    Ereshkigal"
   fadeSeconds: 2
   scrollSeconds: 45
   menuScene: MainMenu
