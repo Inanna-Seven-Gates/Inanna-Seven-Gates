@@ -36,12 +36,26 @@ namespace Inanna.Levels
         [SerializeField] UnityEvent onBound = new UnityEvent();
 
         Mesh _linkMesh;
+        List<GameObject>[] _built;
+
+        public void SetTarget(int index, Transform target)
+        {
+            if (index >= 0 && index < chains.Length) chains[index].target = target;
+        }
+
+        void LateUpdate()
+        {
+            if (_built == null) return;
+            for (int c = 0; c < chains.Length; c++)
+                if (_built[c] != null) Place(chains[c], _built[c]);
+        }
 
         public IEnumerator Bind()
         {
-            foreach (var chain in chains)
+            for (int c = 0; c < chains.Length; c++)
             {
-                var links = BuildChain(chain);
+                var chain = chains[c];
+                var links = BuildChain(c);
                 for (int i = 0; i < links.Count; i++)
                 {
                     links[i].SetActive(true);
@@ -56,8 +70,8 @@ namespace Inanna.Levels
 
         public void BindImmediate()
         {
-            foreach (var chain in chains)
-                foreach (var link in BuildChain(chain))
+            for (int c = 0; c < chains.Length; c++)
+                foreach (var link in BuildChain(c))
                     link.SetActive(true);
             onBound.Invoke();
         }
@@ -67,30 +81,41 @@ namespace Inanna.Levels
             if (_linkMesh) Destroy(_linkMesh);
         }
 
-        List<GameObject> BuildChain(Chain chain)
+        List<GameObject> BuildChain(int index)
         {
+            var chain = chains[index];
             var built = new List<GameObject>();
             if (!chain.anchor || !chain.target) return built;
 
-            Vector3 from = chain.anchor.position;
-            Vector3 dir = chain.target.position - from;
-            int count = Mathf.Max(1, Mathf.CeilToInt(dir.magnitude / (linkLength * linkSpacing)));
-            Quaternion along = Quaternion.FromToRotation(Vector3.up, dir.normalized);
+            float distance = Vector3.Distance(chain.anchor.position, chain.target.position);
+            int count = Mathf.Max(1, Mathf.CeilToInt(distance / (linkLength * linkSpacing)));
             var mesh = LinkMesh();
-
             for (int i = 0; i < count; i++)
             {
                 var link = new GameObject("Elo");
                 link.SetActive(false);
                 link.transform.SetParent(transform, false);
-                link.transform.SetPositionAndRotation(from + dir * ((i + 0.5f) / count), along * Quaternion.Euler(0f, i % 2 * 90f, 0f));
                 link.transform.localScale = new Vector3(linkWidth, linkLength, linkWidth);
                 link.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var meshRenderer = link.AddComponent<MeshRenderer>();
                 if (linkMaterial) meshRenderer.sharedMaterial = linkMaterial;
                 built.Add(link);
             }
+            Place(chain, built);
+            if (_built == null) _built = new List<GameObject>[chains.Length];
+            _built[index] = built;
             return built;
+        }
+
+        static void Place(Chain chain, List<GameObject> links)
+        {
+            if (!chain.anchor || !chain.target || links.Count == 0) return;
+            Vector3 from = chain.anchor.position;
+            Vector3 dir = chain.target.position - from;
+            if (dir.sqrMagnitude < 0.0001f) return;
+            Quaternion along = Quaternion.FromToRotation(Vector3.up, dir.normalized);
+            for (int i = 0; i < links.Count; i++)
+                links[i].transform.SetPositionAndRotation(from + dir * ((i + 0.5f) / links.Count), along * Quaternion.Euler(0f, i % 2 * 90f, 0f));
         }
 
         // Toro no plano XY com diâmetro externo 1; a escala em Y alonga o elo ao longo da corrente.

@@ -991,51 +991,51 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2734470724443427038, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2734470724443427038, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2734470724443427038, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 150
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2734470724443427038, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -43.333332
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3027027572910611133, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3027027572910611133, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3027027572910611133, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 150
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3027027572910611133, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -256.66666
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4863692869516011866, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4863692869516011866, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4863692869516011866, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 150
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4863692869516011866, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -150
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8314078317639618478, guid: 7bc6aa40d6759a448a1136cac3578ef2, type: 3}
       propertyPath: m_Name
@@ -6430,7 +6430,7 @@ Transform:
   m_GameObject: {fileID: 686989008}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
-  m_LocalPosition: {x: 0, y: 1.4999999, z: 0.39999998}
+  m_LocalPosition: {x: 0, y: 1.14, z: 0.52}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -13845,6 +13845,7 @@ GameObject:
   - component: {fileID: 1743353900}
   - component: {fileID: 1743353899}
   - component: {fileID: 1743353901}
+  - component: {fileID: 1743353902}
   m_Layer: 0
   m_Name: Correntes
   m_TagString: Untagged
@@ -13954,6 +13955,25 @@ MonoBehaviour:
     pitch: {x: 0.9, y: 1.1}
   repeatInterval: 0.7
   minInterval: 0.25
+--- !u!114 &1743353902
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1743353898}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3100431b2b518e847b58d53ad249fb77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.ChainBoneTargets
+  chains: {fileID: 1743353899}
+  boneNames:
+  - wrist.r
+  - wrist.l
+  - foot.r
+  - foot.l
+  playerTag: Player
 --- !u!1 &1744244923
 GameObject:
   m_ObjectHideFlags: 0
@@ -15495,9 +15515,22 @@ MonoBehaviour:
       se entrega."
   sitChoice: Sentar no trono
   leaveChoice: "Ainda n\xE3o"
+  seatedParameter: Seated
   onSeated:
     m_PersistentCalls:
       m_Calls:
+      - m_Target: {fileID: 1743353902}
+        m_TargetAssemblyTypeName: Inanna.Levels.ChainBoneTargets, Assembly-CSharp
+        m_MethodName: Attach
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
       - m_Target: {fileID: 28281878}
         m_TargetAssemblyTypeName: Inanna.Levels.EndingSequence, Assembly-CSharp
         m_MethodName: Play

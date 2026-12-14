@@ -48,7 +48,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1729926015638853034}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -109,6 +109,7 @@ GameObject:
   - component: {fileID: 4441018346594272699}
   - component: {fileID: 3213523306771769749}
   - component: {fileID: 6003837853815267166}
+  - component: {fileID: 1895537547771123699}
   m_Layer: 11
   m_Name: N_Neti_P1
   m_TagString: Untagged
@@ -130,6 +131,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 678440268384213529}
+  - {fileID: 3043867157424983122}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6495289478253190372
@@ -170,7 +172,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6150563033276671375}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -324,38 +326,61 @@ MonoBehaviour:
   activationRange: 10
   stunResistance: 0.5
   saveCheckpointOnActivate: 1
+  checkpointBackoff: 5
   introLines:
   - Speaker: Neti
-    Text: "Novamente nas terras sem retorno, Rainha do C\u00e9u e da Terra? Achei que a mensagem de minha senhora tivesse a aplacado em sua \u00faltima vinda."
+    Text: "Novamente nas terras sem retorno, Rainha do C\xE9u e da Terra? Achei que
+      a mensagem de minha senhora tivesse a aplacado em sua \xFAltima vinda."
   - Speaker: Inanna
-    Text: "Basta dos recados de Ereshkigal, Neti. N\u00e3o esperarei no limiar como da \u00faltima vez."
+    Text: "Basta dos recados de Ereshkigal, Neti. N\xE3o esperarei no limiar como
+      da \xFAltima vez."
   - Speaker: Neti
-    Text: "Intrigante... Como guardi\u00e3o dos port\u00f5es de Arali, tenho boa mem\u00f3ria para quem bate \u00e0 porta dessas terras. Depois de uma visita t\u00e3o... acalentadora, o que mudou para apresentar-se com tamanha gana esplendente?"
+    Text: "Intrigante... Como guardi\xE3o dos port\xF5es de Arali, tenho boa mem\xF3ria
+      para quem bate \xE0 porta dessas terras. Depois de uma visita t\xE3o... acalentadora,
+      o que mudou para apresentar-se com tamanha gana esplendente?"
   - Speaker: Neti
-    Text: "Trocou seu discurso para tentar entrar?"
+    Text: Trocou seu discurso para tentar entrar?
   - Speaker: Inanna
-    Text: "O mundo acima est\u00e1 morrendo, Neti. A aridez atinge a terra, a fauna definha a olhos vistos, e tudo aponta para a sombra da minha irm\u00e3 avan\u00e7ando al\u00e9m do submundo."
+    Text: "O mundo acima est\xE1 morrendo, Neti. A aridez atinge a terra, a fauna
+      definha a olhos vistos, e tudo aponta para a sombra da minha irm\xE3 avan\xE7ando
+      al\xE9m do submundo."
   - Speaker: Inanna
-    Text: "Vim encerrar o que Ereshkigal come\u00e7ou \u2014 e n\u00e3o vou pedir permiss\u00e3o para cruzar este port\u00e3o."
+    Text: "Vim encerrar o que Ereshkigal come\xE7ou \u2014 e n\xE3o vou pedir permiss\xE3o
+      para cruzar este port\xE3o."
   - Speaker: Neti
-    Text: "Fazer tais acusa\u00e7\u00f5es na pr\u00f3pria soleira da Rainha dos Mortos exige mais do que discurso, Inanna. Ereshkigal ordenou que Ganzer permanecesse fechado para voc\u00ea. Se quer for\u00e7ar a passagem, mostre primeiro que aguenta o peso de quem guarda estas portas!"
+    Text: "Fazer tais acusa\xE7\xF5es na pr\xF3pria soleira da Rainha dos Mortos
+      exige mais do que discurso, Inanna. Ereshkigal ordenou que Ganzer permanecesse
+      fechado para voc\xEA. Se quer for\xE7ar a passagem, mostre primeiro que aguenta
+      o peso de quem guarda estas portas!"
   defeatLines:
   - Speaker: Neti
-    Text: "Hmph... Sua disposi\u00e7\u00e3o em abrir este caminho \u00e0 for\u00e7a \u00e9, de fato, ineg\u00e1vel. Mas n\u00e3o se engane, grande rainha: isto n\u00e3o \u00e9 uma derrota para mim. Voc\u00ea apenas mostrou que tem f\u00f4lego para apressar a pr\u00f3pria queda."
+    Text: "Hmph... Sua disposi\xE7\xE3o em abrir este caminho \xE0 for\xE7a \xE9,
+      de fato, ineg\xE1vel. Mas n\xE3o se engane, grande rainha: isto n\xE3o \xE9
+      uma derrota para mim. Voc\xEA apenas mostrou que tem f\xF4lego para apressar
+      a pr\xF3pria queda."
   - Speaker: Inanna
-    Text: "..."
+    Text: ...
   - Speaker: Inanna
-    Text: "Abra o port\u00e3o agora."
+    Text: "Abra o port\xE3o agora."
   - Speaker: Neti
-    Text: "As trancas de Arali n\u00e3o obedecem \u00e0 sua pressa e muito menos ceder\u00e3o \u00e0 sua for\u00e7a. Aqui, reina a lei de Ereshkigal. Nenhum ser atravessa os sete port\u00f5es carregando o poder do mundo superior. Para cada limiar que se abrir diante de voc\u00ea, um me deve ser deixado para tr\u00e1s. Sem exce\u00e7\u00e3o. Sem retorno."
+    Text: "As trancas de Arali n\xE3o obedecem \xE0 sua pressa e muito menos ceder\xE3o
+      \xE0 sua for\xE7a. Aqui, reina a lei de Ereshkigal. Nenhum ser atravessa os
+      sete port\xF5es carregando o poder do mundo superior. Para cada limiar que
+      se abrir diante de voc\xEA, um me deve ser deixado para tr\xE1s. Sem exce\xE7\xE3o.
+      Sem retorno."
   - Speaker: Neti
-    Text: "Para atravessar os port\u00f5es de Arali, Inanna, aceita despir-se de sua pr\u00f3pria gl\u00f3ria pe\u00e7a por pe\u00e7a?"
+    Text: "Para atravessar os port\xF5es de Arali, Inanna, aceita despir-se de sua
+      pr\xF3pria gl\xF3ria pe\xE7a por pe\xE7a?"
   - Speaker: Inanna
-    Text: "Um me? Voc\u00ea pretende me desarmar, retirar minhas ins\u00edgnias divinas, antes mesmo de eu v\u00ea-la."
+    Text: "Um me? Voc\xEA pretende me desarmar, retirar minhas ins\xEDgnias divinas,
+      antes mesmo de eu v\xEA-la."
   - Speaker: Neti
-    Text: "Eu apenas fa\u00e7o cumprir o rito das terras sem retorno."
+    Text: "Eu apenas fa\xE7o cumprir o rito das terras sem retorno."
   - Speaker: Neti
-    Text: "Deixe sua soberania de lado neste primeiro port\u00e3o, ou d\u00ea meia-volta enquanto ainda pode. E grave isto: nos port\u00f5es adiante, mesmo em minha aus\u00eancia, as leis do submundo cobrar\u00e3o cada uma das suas ins\u00edgnias antes que alcance minha senhora."
+    Text: "Deixe sua soberania de lado neste primeiro port\xE3o, ou d\xEA meia-volta
+      enquanto ainda pode. E grave isto: nos port\xF5es adiante, mesmo em minha aus\xEAncia,
+      as leis do submundo cobrar\xE3o cada uma das suas ins\xEDgnias antes que alcance
+      minha senhora."
   defeatDialogueDelay: 1.2
   phaseThresholds:
   - 0.5
@@ -458,3 +483,95 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 8d5a75f4390504a4bad9f181b912732a, type: 3}
     volume: 0.9
     pitch: {x: 0.94, y: 1.06}
+--- !u!114 &1895537547771123699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6150563033276671375}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4a0b921312545b4fa3cbefb8ce68a07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.EnemyAnimationController
+  animator: {fileID: 5685100399208960502}
+--- !u!1001 &5874506941846086399
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 3593611535268806802}
+    m_Modifications:
+    - target: {fileID: 8138107131350381591, guid: 238d5b30e8b1a3241ab67e3c5ae71c73, type: 3}
+      propertyPath: m_Name
+      value: Neti_Visual
+      objectReference: {fileID: 0}
+    - target: {fileID: 8915876005588381357, guid: 238d5b30e8b1a3241ab67e3c5ae71c73, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.3999999
+      objectReference: {fileID: 0}
+    - target: {fileID: 8915876005588381357, guid: 238d5b30e8b1a3241ab67e3c5ae71c73, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.1999999
+      objectReference: {fileID: 0}
+    - target: {fileID: 8915876005588381357, guid: 238d5b30e8b1a3241ab67e3c5ae71c73, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.3999999
+      objectReference: {fileID: 0}
+    - target: {fileID: 8915876005588381357, guid: 238d5b30e8b1a3241ab67e3c5ae71c73, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8915876005588381357, guid: 238d5b30e8b1a3241ab67e3c5ae71c73, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8915876005588381357, guid: 238d5b30e8b1a3241ab67e3c5ae71c73, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8915876005588381357, guid: 238d5b30e8b1a3241ab67e3c5ae71c73, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8915876005588381357, guid: 238d5b30e8b1a3241ab67e3c5ae71c73, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8915876005588381357, guid: 238d5b30e8b1a3241ab67e3c5ae71c73, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8915876005588381357, guid: 238d5b30e8b1a3241ab67e3c5ae71c73, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8915876005588381357, guid: 238d5b30e8b1a3241ab67e3c5ae71c73, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8915876005588381357, guid: 238d5b30e8b1a3241ab67e3c5ae71c73, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8915876005588381357, guid: 238d5b30e8b1a3241ab67e3c5ae71c73, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 238d5b30e8b1a3241ab67e3c5ae71c73, type: 3}
+--- !u!4 &3043867157424983122 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8915876005588381357, guid: 238d5b30e8b1a3241ab67e3c5ae71c73, type: 3}
+  m_PrefabInstance: {fileID: 5874506941846086399}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &5685100399208960502 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 2261924397067891465, guid: 238d5b30e8b1a3241ab67e3c5ae71c73, type: 3}
+  m_PrefabInstance: {fileID: 5874506941846086399}
+  m_PrefabAsset: {fileID: 0}
