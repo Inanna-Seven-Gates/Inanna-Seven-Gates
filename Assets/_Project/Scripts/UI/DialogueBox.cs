@@ -43,6 +43,9 @@ namespace Inanna.UI
 
         TextMeshProUGUI _speaker, _text, _hint;
         readonly List<TextMeshProUGUI> _choiceLabels = new();
+        readonly List<RectTransform> _choiceRows = new();
+        Vector2 _lastMouse;
+        bool _stickHeld;
         RectTransform _choiceRoot;
 
         public static bool IsOpen => _current;
@@ -93,6 +96,7 @@ namespace Inanna.UI
                 RectTransform row = UIFactory.Rect("Choice_" + i, _choiceRoot, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                     new Vector2(0f, -i * 60f), new Vector2(700f, 52f));
                 UIFactory.Image(row, new Color(0.03f, 0.035f, 0.05f, 0.96f));
+                _choiceRows.Add(row);
                 _choiceLabels.Add(UIFactory.Text(UIFactory.Stretch("Label", row), _choices[i], 24f, Color.white,
                     TextAlignmentOptions.Center, FontStyles.Bold));
             }
@@ -115,16 +119,16 @@ namespace Inanna.UI
             if (Time.frameCount == _openedFrame) return;
             Keyboard keyboard = Keyboard.current;
             Gamepad gamepad = Gamepad.current;
-            bool confirm = keyboard != null && (keyboard.eKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame ||
-                                                keyboard.spaceKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)
-                           || gamepad != null && (gamepad.buttonSouth.wasPressedThisFrame || gamepad.buttonNorth.wasPressedThisFrame)
-                           || Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+            bool confirmKey = keyboard != null && (keyboard.eKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame ||
+                                                   keyboard.spaceKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)
+                              || gamepad != null && (gamepad.buttonSouth.wasPressedThisFrame || gamepad.buttonNorth.wasPressedThisFrame);
 
             if (_showingChoices)
             {
-                UpdateChoices(keyboard, gamepad, confirm);
+                UpdateChoices(keyboard, gamepad, confirmKey);
                 return;
             }
+            bool confirm = confirmKey || Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
 
             int length = _text.text.Length;
             _visibleCharacters = Mathf.Min(length, _visibleCharacters + CharactersPerSecond * Time.unscaledDeltaTime);
@@ -146,7 +150,8 @@ namespace Inanna.UI
             _showingChoices = true;
             _choice = 0;
             _choiceRoot.gameObject.SetActive(true);
-            _hint.text = "Setas / WASD  —  escolher     E  —  confirmar";
+            _hint.text = "Setas / WASD / mouse  —  escolher     E / clique  —  confirmar";
+            if (Mouse.current != null) _lastMouse = Mouse.current.position.ReadValue();
             RefreshChoices();
         }
 
@@ -155,8 +160,11 @@ namespace Inanna.UI
             int move = 0;
             if (keyboard != null)
             {
-                if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame) move = -1;
-                if (keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame) move = 1;
+                if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame ||
+                    keyboard.leftArrowKey.wasPressedThisFrame || keyboard.aKey.wasPressedThisFrame) move = -1;
+                if (keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame ||
+                    keyboard.rightArrowKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame ||
+                    keyboard.tabKey.wasPressedThisFrame) move = 1;
                 if (keyboard.escapeKey.wasPressedThisFrame)
                 {
                     Finish(_choices.Length - 1);
@@ -167,6 +175,9 @@ namespace Inanna.UI
             {
                 if (gamepad.dpad.up.wasPressedThisFrame) move = -1;
                 if (gamepad.dpad.down.wasPressedThisFrame) move = 1;
+                float stick = gamepad.leftStick.ReadValue().y;
+                if (!_stickHeld && Mathf.Abs(stick) > 0.6f) move = stick > 0f ? -1 : 1;
+                _stickHeld = Mathf.Abs(stick) > 0.4f;
                 if (gamepad.buttonEast.wasPressedThisFrame)
                 {
                     Finish(_choices.Length - 1);
@@ -178,7 +189,32 @@ namespace Inanna.UI
                 _choice = (_choice + move + _choices.Length) % _choices.Length;
                 RefreshChoices();
             }
+
+            Mouse mouse = Mouse.current;
+            if (mouse != null)
+            {
+                Vector2 position = mouse.position.ReadValue();
+                int hovered = ChoiceUnder(position);
+                if (hovered >= 0 && hovered != _choice && (position - _lastMouse).sqrMagnitude > 1f)
+                {
+                    _choice = hovered;
+                    RefreshChoices();
+                }
+                _lastMouse = position;
+                if (mouse.leftButton.wasPressedThisFrame && hovered >= 0)
+                {
+                    Finish(hovered);
+                    return;
+                }
+            }
             if (confirm) Finish(_choice);
+        }
+
+        int ChoiceUnder(Vector2 screenPoint)
+        {
+            for (int i = 0; i < _choiceRows.Count; i++)
+                if (RectTransformUtility.RectangleContainsScreenPoint(_choiceRows[i], screenPoint, null)) return i;
+            return -1;
         }
 
         void RefreshChoices()
