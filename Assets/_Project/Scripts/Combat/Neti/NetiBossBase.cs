@@ -42,7 +42,7 @@ namespace Inanna.Combat
 
         [Header("Neti")]
         [SerializeField] string bossName = "Neti";
-        [SerializeField] string bossTitle = "Guardião dos Portões do Kur";
+        [SerializeField] string bossTitle = "Guardião dos Portões do Arali";
         [SerializeField] protected float moveSpeed = 3.6f;
         [SerializeField] float activationRange = 9f;
         [Tooltip("Multiplica a duração dos atordoamentos recebidos.")]
@@ -80,6 +80,12 @@ namespace Inanna.Combat
         [SerializeField] string shieldHint = "Neti está protegido enquanto os invocados viverem.";
         [SerializeField] string shieldDownHint = "O escudo de Neti caiu!";
 
+        [Header("Abertura")]
+        [Tooltip("Depois de quantos ataques o Neti para e fica exposto. 0 desliga.")]
+        [SerializeField, Min(0)] int attacksBeforeOpening;
+        [SerializeField, Min(0.5f)] float openingDuration = 3f;
+        [SerializeField] string openingHint = "Neti está exposto. Ataque!";
+
         [Header("Cores do Neti")]
         [SerializeField] protected Color spectralColor = new(0.65f, 0.4f, 1f, 1f);
         [SerializeField] protected Color guardColor = new(0.3f, 0.6f, 1f, 0.5f);
@@ -114,7 +120,7 @@ namespace Inanna.Combat
             InitializeBase(moveSpeed, 0.2f);
             Collider body = GetComponent<Collider>();
             _footOffset = body ? body.bounds.min.y - transform.position.y : 0f;
-            _renderers = GetComponentsInChildren<Renderer>();
+            _renderers = Array.FindAll(GetComponentsInChildren<Renderer>(), r => r.enabled);
         }
 
         protected virtual void Update()
@@ -128,7 +134,32 @@ namespace Inanna.Combat
             if (!BossTick()) return;
             if (Busy) return;
             if (TrySummon()) return;
+            if (TryOpening()) return;
             Think();
+        }
+
+        int _attacksSinceOpening;
+
+        /// <summary>Como RunAction, mas conta para a abertura (o Neti para depois de N ataques).</summary>
+        protected void RunAttack(IEnumerator routine)
+        {
+            _attacksSinceOpening++;
+            RunAction(routine);
+        }
+
+        bool TryOpening()
+        {
+            if (attacksBeforeOpening <= 0 || Shielded || _attacksSinceOpening < attacksBeforeOpening) return false;
+            _attacksSinceOpening = 0;
+            RunAction(Opening());
+            return true;
+        }
+
+        IEnumerator Opening()
+        {
+            StopAgent();
+            ShowHint(openingHint, openingDuration);
+            yield return new WaitForSeconds(openingDuration);
         }
 
         /// <summary>Decide a próxima ação. Só é chamado quando o Neti está livre.</summary>

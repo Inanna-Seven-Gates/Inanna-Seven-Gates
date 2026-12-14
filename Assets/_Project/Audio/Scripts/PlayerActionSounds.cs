@@ -28,6 +28,8 @@ namespace Inanna.Audio
         [SerializeField, Min(0.2f)] float stepDistance = 2.2f;
         [SerializeField, Min(0f)] float minStepSpeed = 1f;
 
+        PlayerProgress _progress;
+        bool _wasInvisible;
         bool _wasAttacking;
         bool _wasDashing;
         float _lastStunCooldown;
@@ -45,16 +47,23 @@ namespace Inanna.Audio
         void OnEnable()
         {
             if (gihar) gihar.StateChanged += OnGiharChanged;
+            _progress = GetComponentInChildren<PlayerProgress>();
+            if (_progress) _progress.MeLost += OnMeLost;
         }
 
         void OnDisable()
         {
             if (gihar) gihar.StateChanged -= OnGiharChanged;
+            if (_progress) _progress.MeLost -= OnMeLost;
         }
 
         void Update()
         {
             var position = transform.position;
+
+            bool invisible = _progress && _progress.IsInvisible;
+            if (invisible && !_wasInvisible) GdcAudio.Mantle(position);
+            _wasInvisible = invisible;
 
             if (melee)
             {
@@ -96,6 +105,8 @@ namespace Inanna.Audio
             _walked = 0f;
             footstep.Play(position);
         }
+
+        void OnMeLost(DivineMe _) => GdcAudio.MeLost();
 
         void OnGiharChanged(GiharHandState state)
         {

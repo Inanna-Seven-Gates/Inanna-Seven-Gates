@@ -15,7 +15,13 @@ namespace Inanna.Audio
 
         Health _health;
 
-        void Awake() => _health = GetComponent<Health>();
+        bool _isPlayer;
+
+        void Awake()
+        {
+            _health = GetComponent<Health>();
+            _isPlayer = GetComponent<Inanna.Player.PlayerProgress>();
+        }
 
         void OnEnable()
         {
@@ -29,7 +35,11 @@ namespace Inanna.Audio
             _health.Died -= OnDied;
         }
 
-        void OnDamaged(DamageInfo _) => damaged.Play(transform.position);
+        void OnDamaged(DamageInfo _)
+        {
+            damaged.Play(transform.position);
+            if (!_isPlayer) GdcAudio.Impact(transform.position);
+        }
 
         void OnDied() => died.Play(transform.position);
     }

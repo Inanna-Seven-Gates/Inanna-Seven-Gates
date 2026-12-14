@@ -102,12 +102,12 @@ namespace Inanna.Combat
             switch (ChooseWeighted(guard, combo, spin, thrust, wall, ring, fan))
             {
                 case 0: RunAction(Guard()); break;
-                case 1: RunAction(Combo()); break;
-                case 2: RunAction(SpinAttack()); break;
-                case 3: RunAction(Thrust()); break;
-                case 4: RunAction(Wall()); break;
-                case 5: RunAction(Ring()); break;
-                case 6: RunAction(Fan()); break;
+                case 1: RunAttack(Combo()); break;
+                case 2: RunAttack(SpinAttack()); break;
+                case 3: RunAttack(Thrust()); break;
+                case 4: RunAttack(Wall()); break;
+                case 5: RunAttack(Ring()); break;
+                case 6: RunAttack(Fan()); break;
                 default: SetDestination(player.position); break;
             }
         }

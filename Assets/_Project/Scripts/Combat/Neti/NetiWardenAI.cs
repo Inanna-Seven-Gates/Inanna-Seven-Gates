@@ -95,14 +95,14 @@ namespace Inanna.Combat
             float wall = distance >= 4f ? 0.9f : 0f;
             switch (ChooseWeighted(dash, combo, fan, rain, spin, blink, ring, wall))
             {
-                case 0: RunAction(DashChain()); break;
-                case 1: RunAction(TripleCombo()); break;
-                case 2: RunAction(Fan()); break;
-                case 3: RunAction(Rain()); break;
-                case 4: RunAction(SpinAttack()); break;
-                case 5: RunAction(BlinkStrike()); break;
-                case 6: RunAction(Ring()); break;
-                case 7: RunAction(Wall()); break;
+                case 0: RunAttack(DashChain()); break;
+                case 1: RunAttack(TripleCombo()); break;
+                case 2: RunAttack(Fan()); break;
+                case 3: RunAttack(Rain()); break;
+                case 4: RunAttack(SpinAttack()); break;
+                case 5: RunAttack(BlinkStrike()); break;
+                case 6: RunAttack(Ring()); break;
+                case 7: RunAttack(Wall()); break;
                 default: SetDestination(player.position); break;
             }
         }

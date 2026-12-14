@@ -211,7 +211,7 @@ namespace Inanna.Levels
                 {
                     new("", "O último altar. Além dele, a escada sobe para o trono de Ereshkigal."),
                     new(neti, "O manto real. É a última coisa que te cobre."),
-                    new(inanna, "Sem ele, todos os olhos do Kur me encontrarão."),
+                    new(inanna, "Sem ele, todos os olhos do Arali me encontrarão."),
                     new(neti, "Assim é a lei. Nua e curvada se entra diante da rainha dos mortos."),
                 },
             };
