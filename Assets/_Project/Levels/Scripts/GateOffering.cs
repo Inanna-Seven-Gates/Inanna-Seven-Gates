@@ -161,58 +161,43 @@ namespace Inanna.Levels
         List<DialogueLine> BuildLines()
         {
             if (customLines != null && customLines.Length > 0) return new List<DialogueLine>(customLines);
-            const string neti = "Neti";
+            const string pedestal = "Pedestal";
             const string inanna = "Inanna";
             return gateNumber switch
             {
                 1 => new List<DialogueLine>
                 {
-                    new("", "Uma pedra fria diante do primeiro portão. Na sua face, o contorno gasto de uma coroa."),
-                    new(neti, "Para que o primeiro portão se abra, deixa aqui a coroa da planície."),
-                    new(inanna, "Ela pesou em minha fronte desde que Uruk me chamou de rainha."),
-                    new(neti, "Aqui embaixo ninguém reina. O vigor que ela te emprestava ficará com a pedra."),
+                    new(pedestal, "Nenhuma rainha passa pelo pó mantendo o céu sobre a fronte. Depõe o que proclama teu domínio sobre as estepes, pois aqui embaixo há apenas uma soberana."),
+                    new(inanna, "Minha coroa... Sem ela, já sinto minha própria vitalidade minguar diante das sombras. Que fique no pó; não será o seu ouro que me impedirá!"),
                 },
                 2 => new List<DialogueLine>
                 {
-                    new("", "O segundo altar está úmido, como se ainda guardasse a água dos templos."),
-                    new(neti, "As contas de lápis-lazúli. Tira-as do pescoço."),
-                    new(inanna, "Elas lavam as feridas antes que o corpo as perceba."),
-                    new(neti, "Então que as feridas, daqui em diante, fiquem contigo."),
+                    new(pedestal, "A noite estrelada repousa fria contra a tua garganta. Desata as lágrimas azuis da pedra celeste e saiba que a escuridão não tolera o brilho da alvura."),
+                    new(inanna, "Meu colar... Sem o seu brilho celestial, minhas feridas permanecerão expostas neste abismo. Mesmo assim, seguirei resistente adiante!"),
                 },
                 3 => new List<DialogueLine>
                 {
-                    new("", "No terceiro altar há um sulco circular, do tamanho exato de um anel."),
-                    new(neti, "O anel sagrado. Os mortos sem rosto já se curvaram demais diante dele."),
-                    new(inanna, "Com ele, até o silêncio me obedecia."),
-                    new(neti, "Do outro lado deste portão, o silêncio não obedece a ninguém."),
+                    new(pedestal, "Nenhuma fronteira divina separa a ordem do pó de Arali. Entrega o elo sem começo nem fim que sela a tua lei, pois no abismo nenhum ciclo torna a começar."),
+                    new(inanna, "Meu anel, meu domínio..."),
                 },
                 4 => new List<DialogueLine>
                 {
-                    new("", "O quarto portão exala o frio do fundo da terra. O altar parece esperar algo pesado."),
-                    new(neti, "A pedra azul que guarda o teu peito."),
-                    new(inanna, "É o último muro entre mim e a lâmina."),
-                    new(neti, "Muros não atravessam portões. Os golpes encontrarão o teu coração mais depressa."),
+                    new(pedestal, "Deixa exposto o centro onde ardem o desejo e a guerra. Entrega a armadura que guarda o teu peito e atrai os olhares como chama na noite."),
+                    new(inanna, "Meu peitoral de guerra... Sem minha proteção, cada golpe cobrará um preço muito mais alto da minha carne. Que tentem me abalar!"),
                 },
                 5 => new List<DialogueLine>
                 {
-                    new("", "Marcas de dedos cobrem o quinto altar, como se muitos tivessem hesitado aqui."),
-                    new(neti, "O bracelete da Senhora das Batalhas."),
-                    new(inanna, "Meu braço ainda lembra a guerra."),
-                    new(neti, "Lembrará. Mas a lembrança não pesa tanto quanto o ouro."),
+                    new(pedestal, "Despe os aros dourados que cingem a força dos teus pulsos. O vigor que guia os teus golpes e prende a tua graça deve ficar para trás."),
+                    new(inanna, "Meus braceletes... Sem eles, meus braços sentem o peso de cada golpe e perdem o impacto preciso que sempre tive. Bastará a força que me resta para abrir caminho!"),
                 },
                 6 => new List<DialogueLine>
                 {
-                    new("", "Neti aguarda junto ao sexto altar, as mãos já estendidas."),
-                    new(neti, "O cetro de medir. Não há mais nada a medir para onde vais."),
-                    new(inanna, "Com ele medi tributos, fronteiras e destinos."),
-                    new(neti, "Agora outros medirão o teu."),
+                    new(pedestal, "Em Arali, não se traçam destinos nem se medem os dias dos mortos. Entrega aquilo que empunhas para julgar o mundo e ordenar a vontade dos humanos."),
+                    new(inanna, "Meu cetro de julgamento... Sem ele, perco o alcance dos céus e só poderei aplicar justiça quem ousar cruzar perto de mim. Não recuarei!"),
                 },
                 _ => new List<DialogueLine>
                 {
-                    new("", "O último altar. Além dele, a escada sobe para o trono de Ereshkigal."),
-                    new(neti, "O manto real. É a última coisa que te cobre."),
-                    new(inanna, "Sem ele, todos os olhos do Arali me encontrarão."),
-                    new(neti, "Assim é a lei. Nua e curvada se entra diante da rainha dos mortos."),
+                    new(pedestal, "Nada do que te cobre pertence a este reino. Despe o último véu da tua glória divina. Diante do Trono de Arali, toda grandeza deve apresentar-se nua."),
                 },
             };
         }
