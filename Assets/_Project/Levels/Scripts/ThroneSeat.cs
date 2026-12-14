@@ -18,6 +18,8 @@ namespace Inanna.Levels
         [SerializeField] DialogueLine[] questionLines;
         [SerializeField] string sitChoice = "Sentar no trono";
         [SerializeField] string leaveChoice = "Ainda não";
+        [Tooltip("Bool do Animator da Inanna ligado ao sentar.")]
+        [SerializeField] string seatedParameter = "Seated";
         [SerializeField] UnityEvent onSeated = new UnityEvent();
 
         Transform _player;
@@ -57,6 +59,8 @@ namespace Inanna.Levels
             if (controller) controller.enabled = false;
             Transform target = seat ? seat : transform;
             _player.SetPositionAndRotation(target.position, target.rotation);
+            var animator = _player.GetComponentInChildren<Animator>();
+            if (animator && !string.IsNullOrEmpty(seatedParameter)) animator.SetBool(seatedParameter, true);
         }
 
         bool FindPlayer()
