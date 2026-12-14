@@ -6551,7 +6551,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.DropOnDeath
   deathAnimationDuration: 1.9
-  remnantDropChance: 0.05
+  remnantDropChance: 0.2
   spawnSpectralFx: 1
   fxColor: {r: 0.45, g: 1, b: 0.8, a: 1}
   fxHeight: 1
@@ -8081,7 +8081,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.DropOnDeath
   deathAnimationDuration: 0
-  remnantDropChance: 0.05
+  remnantDropChance: 0.2
   spawnSpectralFx: 1
   fxColor: {r: 0.45, g: 1, b: 0.8, a: 1}
   fxHeight: 1
@@ -12753,7 +12753,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.DropOnDeath
   deathAnimationDuration: 0
-  remnantDropChance: 0.05
+  remnantDropChance: 0.2
   spawnSpectralFx: 1
   fxColor: {r: 0.45, g: 1, b: 0.8, a: 1}
   fxHeight: 1
@@ -22643,7 +22643,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.DropOnDeath
   deathAnimationDuration: 0
-  remnantDropChance: 0.05
+  remnantDropChance: 0.2
   spawnSpectralFx: 1
   fxColor: {r: 0.45, g: 1, b: 0.8, a: 1}
   fxHeight: 1
@@ -23587,7 +23587,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.DropOnDeath
   deathAnimationDuration: 0
-  remnantDropChance: 0.05
+  remnantDropChance: 0.2
   spawnSpectralFx: 1
   fxColor: {r: 0.45, g: 1, b: 0.8, a: 1}
   fxHeight: 1
@@ -24902,7 +24902,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.DropOnDeath
   deathAnimationDuration: 1.9
-  remnantDropChance: 0.05
+  remnantDropChance: 0.2
   spawnSpectralFx: 1
   fxColor: {r: 0.45, g: 1, b: 0.8, a: 1}
   fxHeight: 1
@@ -26411,7 +26411,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.DropOnDeath
   deathAnimationDuration: 1.9
-  remnantDropChance: 0.05
+  remnantDropChance: 0.2
   spawnSpectralFx: 1
   fxColor: {r: 0.45, g: 1, b: 0.8, a: 1}
   fxHeight: 1
@@ -31172,7 +31172,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.DropOnDeath
   deathAnimationDuration: 1.9
-  remnantDropChance: 0.05
+  remnantDropChance: 0.2
   spawnSpectralFx: 1
   fxColor: {r: 0.45, g: 1, b: 0.8, a: 1}
   fxHeight: 1
@@ -34524,7 +34524,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.DropOnDeath
   deathAnimationDuration: 1.9
-  remnantDropChance: 0.05
+  remnantDropChance: 0.2
   spawnSpectralFx: 1
   fxColor: {r: 0.45, g: 1, b: 0.8, a: 1}
   fxHeight: 1
@@ -37845,7 +37845,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.DropOnDeath
   deathAnimationDuration: 1.9
-  remnantDropChance: 0.05
+  remnantDropChance: 0.2
   spawnSpectralFx: 1
   fxColor: {r: 0.45, g: 1, b: 0.8, a: 1}
   fxHeight: 1
@@ -41113,7 +41113,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.DropOnDeath
   deathAnimationDuration: 1.9
-  remnantDropChance: 0.05
+  remnantDropChance: 0.2
   spawnSpectralFx: 1
   fxColor: {r: 0.45, g: 1, b: 0.8, a: 1}
   fxHeight: 1
@@ -42091,7 +42091,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Combat.DropOnDeath
   deathAnimationDuration: 1.9
-  remnantDropChance: 0.05
+  remnantDropChance: 0.2
   spawnSpectralFx: 1
   fxColor: {r: 0.45, g: 1, b: 0.8, a: 1}
   fxHeight: 1

@@ -5,7 +5,7 @@ using Inanna.Player;
 namespace Inanna.Combat
 {
     /// <summary>
-    /// Ao morrer, o inimigo tem 'remnantDropChance' (5%) de soltar um Resto de Água da Vida.
+    /// Ao morrer, o inimigo tem 'remnantDropChance' (20%) de soltar um Resto de Água da Vida.
     /// Se soltar, o resto já é adicionado ao inventário da Inanna na hora (+1) e a flag DroppedRemnant fica true.
     /// A flag (e o evento DropResolved) servem para a animação: aqui já sai um espectro que voa até ela.
     /// Se a Inanna já estiver no teto de restos (3), não há drop.
