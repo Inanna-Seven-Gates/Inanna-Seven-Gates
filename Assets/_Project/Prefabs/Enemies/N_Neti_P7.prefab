@@ -381,6 +381,9 @@ MonoBehaviour:
   summonDelay: 0.9
   shieldHint: "Neti est\xE1 protegido enquanto os invocados viverem."
   shieldDownHint: O escudo de Neti caiu!
+  attacksBeforeOpening: 5
+  openingDuration: 3
+  openingHint: "Neti est\xE1 exposto. Ataque!"
   spectralColor: {r: 0.65, g: 0.4, b: 1, a: 1}
   guardColor: {r: 0.3, g: 0.6, b: 1, a: 0.5}
   dashLength: 5

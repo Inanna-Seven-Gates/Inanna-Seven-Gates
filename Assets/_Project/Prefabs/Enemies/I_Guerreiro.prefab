@@ -611,6 +611,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 05b28d13efbf9fd48a7778223983020d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: -8468983757882266563, guid: a585b936cddaca94bbf5f29ec62f7e28, type: 3}
     - target: {fileID: 919132149155446097, guid: 05b28d13efbf9fd48a7778223983020d, type: 3}
       propertyPath: m_Name
       value: Escudo

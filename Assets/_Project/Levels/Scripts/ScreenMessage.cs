@@ -19,6 +19,8 @@ namespace Inanna.Levels
         [Tooltip("Som de quando o aviso aparece.")]
         [SerializeField] Inanna.Audio.SoundEffect sound = new Inanna.Audio.SoundEffect();
 
+        const float TextPadding = 12f;
+
         Canvas _canvas;
         TextMeshProUGUI _text;
         UnityEngine.UI.Image _band;
@@ -36,6 +38,7 @@ namespace Inanna.Levels
         IEnumerator ShowRoutine(string message)
         {
             _text.text = message;
+            FitBand(message);
             _canvas.enabled = true;
             SetAlpha(1f);
             yield return new WaitForSeconds(visibleSeconds);
@@ -62,6 +65,15 @@ namespace Inanna.Levels
             if (_canvas) _canvas.enabled = false;
         }
 
+        // A faixa cresce com o texto: avisos longos quebram em várias linhas.
+        void FitBand(string message)
+        {
+            var band = (RectTransform)_band.transform;
+            float width = band.sizeDelta.x;
+            float height = _text.GetPreferredValues(message, width - 2f * TextPadding, 0f).y + 2f * TextPadding;
+            band.sizeDelta = new Vector2(width, Mathf.Max(fontSize * 2f, height));
+        }
+
         void SetAlpha(float alpha)
         {
             var color = _text.color;
@@ -79,7 +91,7 @@ namespace Inanna.Levels
             // Faixa escura atrás do texto: o dourado some em cima de piso claro.
             var band = UIFactory.Rect("Faixa", _canvas.transform, new Vector2(0.5f, screenHeight), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, fontSize * 2f));
             _band = UIFactory.Image(band, UIFactory.Panel);
-            var rect = UIFactory.Stretch("Texto", band, 12f);
+            var rect = UIFactory.Stretch("Texto", band, TextPadding);
             _text = UIFactory.Text(rect, "", fontSize, UIFactory.Gold, TextAlignmentOptions.Center, FontStyles.Bold);
         }
     }
