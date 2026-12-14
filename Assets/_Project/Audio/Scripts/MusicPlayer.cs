@@ -40,7 +40,13 @@ namespace Inanna.Audio
             }
         }
 
-        void Start() => Play(MusicTrack.Explore);
+        void Start()
+        {
+            // A exploração segue o GDC: perde instrumentos a cada me entregue.
+            var layered = GdcAudio.BuildExploreMusic();
+            if (layered) explore = layered;
+            Play(MusicTrack.Explore);
+        }
 
         // Corrotina morre ao desativar: deixa a faixa atual no volume final, sem ficar pela metade.
         void OnDisable()

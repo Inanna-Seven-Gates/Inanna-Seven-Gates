@@ -16,6 +16,14 @@ namespace Inanna.Audio
         [Tooltip("Faixa do tom (1 = original).")]
         [SerializeField] Vector2 pitch = new Vector2(0.94f, 1.06f);
 
+        public SoundEffect() { }
+
+        internal SoundEffect(AudioClip clip, float volume)
+        {
+            clips = new[] { clip };
+            this.volume = volume;
+        }
+
         public bool IsEmpty => clips == null || clips.Length == 0;
 
         /// <summary>Toca no ponto do mundo (some com a distância da câmera).</summary>
