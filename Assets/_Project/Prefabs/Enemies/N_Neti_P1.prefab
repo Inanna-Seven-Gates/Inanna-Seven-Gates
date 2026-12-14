@@ -321,7 +321,7 @@ MonoBehaviour:
   activeAttackColor: {r: 1, g: 0.15, b: 0.15, a: 0.65}
   groundOffset: 0.04
   bossName: Neti
-  bossTitle: "Guardi\xE3o dos Port\xF5es do Kur"
+  bossTitle: "Guardi\xE3o dos Port\xF5es do Arali"
   moveSpeed: 3.6
   activationRange: 10
   stunResistance: 0.5

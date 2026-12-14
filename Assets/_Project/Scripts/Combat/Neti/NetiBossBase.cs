@@ -42,7 +42,7 @@ namespace Inanna.Combat
 
         [Header("Neti")]
         [SerializeField] string bossName = "Neti";
-        [SerializeField] string bossTitle = "Guardião dos Portões do Kur";
+        [SerializeField] string bossTitle = "Guardião dos Portões do Arali";
         [SerializeField] protected float moveSpeed = 3.6f;
         [SerializeField] float activationRange = 9f;
         [Tooltip("Multiplica a duração dos atordoamentos recebidos.")]

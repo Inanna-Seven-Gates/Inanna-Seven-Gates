@@ -325,7 +325,7 @@ MonoBehaviour:
   - Speaker: Ereshkigal
     Text: "Os Anunnaki j\xE1 julgaram. Fico com o que restou de voc\xEA."
   - Speaker: 
-    Text: "Inanna est\xE1 presa no Kur."
+    Text: "Inanna est\xE1 presa no Arali."
   credits: {fileID: 28281879}
 --- !u!114 &28281879
 MonoBehaviour:
@@ -340,7 +340,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.CreditsRoll
   text: "INANNA: SEVEN GATES\nCap\xEDtulo 1 \u2014 A Descida\n\n\n\"Ningu\xE9m volta
-    do Kur sem deixar algu\xE9m no seu lugar.\"\n\u2014 Ereshkigal\n\n\nCoordena\xE7\xE3o
+    do Arali sem deixar algu\xE9m no seu lugar.\"\n\u2014 Ereshkigal\n\n\nCoordena\xE7\xE3o
     e builds\n[nome]\n\nPlayer\n[nome]\n\nHabilidades, perda e HUD\n[nome]\n\nInimigos\n[nome]\n\nNeti\n[nome]\n\nLevel
     design e ilumina\xE7\xE3o\n[nome]\n\nHist\xF3ria, som e menus\n[nome]\n\n\n\"Sete
     port\xF5es voc\xEA atravessou. O oitavo \xE9 o meu.\"\n\u2014 Ereshkigal\n\n\nEfeitos
@@ -15509,7 +15509,7 @@ MonoBehaviour:
   interactRadius: 2.4
   questionLines:
   - Speaker: 
-    Text: O trono de Ereshkigal, rainha do Kur.
+    Text: O trono de Ereshkigal, rainha do Arali.
   - Speaker: Ereshkigal
     Text: "Voc\xEA se senta no meu trono, irm\xE3? Aqui embaixo nada se toma. Tudo
       se entrega."
