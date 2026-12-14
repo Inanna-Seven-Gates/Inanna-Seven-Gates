@@ -75,11 +75,11 @@ namespace Inanna.Combat
             float rain = distance >= 2.5f ? 0.7f : 0.2f;
             switch (ChooseWeighted(sweep, thrust, dash, fan, rain))
             {
-                case 0: RunAction(Sweep()); break;
-                case 1: RunAction(StaffThrust()); break;
-                case 2: RunAction(DashStrike()); break;
-                case 3: RunAction(Fan()); break;
-                case 4: RunAction(Rain()); break;
+                case 0: RunAttack(Sweep()); break;
+                case 1: RunAttack(StaffThrust()); break;
+                case 2: RunAttack(DashStrike()); break;
+                case 3: RunAttack(Fan()); break;
+                case 4: RunAttack(Rain()); break;
                 default: SetDestination(player.position); break;
             }
         }
