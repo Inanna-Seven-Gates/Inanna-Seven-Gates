@@ -81,6 +81,18 @@ namespace Inanna.Combat
             }
         }
 
+        /// <summary>Morte direta, ignorando invulnerabilidade e redução de dano (ex.: cair no abismo).</summary>
+        public void Kill(DamageInfo info)
+        {
+            if (IsDead) return;
+            float amount = Current;
+            Current = 0f;
+            Damaged?.Invoke(new DamageInfo(amount, info.SourcePosition, info.Direction, 0f, info.Source, false));
+            Changed?.Invoke(Current, maxHealth);
+            IsDead = true;
+            Died?.Invoke();
+        }
+
         public void SetMaxHealth(float value, bool fillToMax)
         {
             maxHealth = Mathf.Max(1f, value);
