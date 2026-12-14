@@ -19,6 +19,8 @@ namespace Inanna.Levels
         enum State { Waiting, Locked, Cleared }
 
         const float CheckInterval = 0.25f;
+        const float FloorBandBottom = 2f;
+        const float FloorBandTop = 0.5f;
 
         [Tooltip("Componentes que implementam ILockable (ex.: RoomGate) nas passagens da sala.")]
         [SerializeField] MonoBehaviour[] gates = Array.Empty<MonoBehaviour>();
@@ -67,6 +69,9 @@ namespace Inanna.Levels
         /// <summary>Disparado uma vez, quando a sala é vencida (ex.: acende um braseiro).</summary>
         public event Action Cleared;
 
+        /// <summary>Disparado junto com o onPlayerEntered, antes da busca por inimigos.</summary>
+        public event Action PlayerEntered;
+
         public bool IsCleared => _state == State.Cleared;
         public bool StartsOnPlayerEnter => startOnPlayerEnter;
 
@@ -98,6 +103,7 @@ namespace Inanna.Levels
         {
             _state = State.Locked;
             onPlayerEntered.Invoke();
+            PlayerEntered?.Invoke();
             // Espera um passo de física para pegar inimigos criados no onPlayerEntered.
             yield return new WaitForFixedUpdate();
 
@@ -124,7 +130,7 @@ namespace Inanna.Levels
             for (int i = 0; i < count; i++)
             {
                 var health = _overlapBuffer[i].GetComponentInParent<Health>();
-                if (health && !health.IsDead && !_enemies.Contains(health)) _enemies.Add(health);
+                if (health && !health.IsDead && IsInside(health) && !_enemies.Contains(health)) _enemies.Add(health);
             }
         }
 
@@ -132,8 +138,17 @@ namespace Inanna.Levels
         bool HasLivingEnemies()
         {
             foreach (var enemy in _enemies)
-                if (enemy && !enemy.IsDead) return true;
+                if (enemy && !enemy.IsDead && IsInside(enemy)) return true;
             return false;
+        }
+
+        bool IsInside(Health enemy)
+        {
+            var room = RoomBounds;
+            var p = enemy.transform.position;
+            return p.x >= room.min.x && p.x <= room.max.x
+                && p.z >= room.min.z && p.z <= room.max.z
+                && p.y >= room.min.y - FloorBandBottom && p.y <= room.max.y + FloorBandTop;
         }
 
         void Clear()

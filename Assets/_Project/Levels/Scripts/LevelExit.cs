@@ -1,26 +1,28 @@
+using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using Inanna.Player;
 
 namespace Inanna.Levels
 {
     /// <summary>
     /// Conduz Inanna para a próxima fase. Com um <see cref="GateOffering"/> na fase, só deixa passar depois da
-    /// entrega do me no pedestal, quando a Inanna entra no vão do portão aberto.
+    /// entrega do me no pedestal, quando a Inanna entra no vão do portão aberto. A passagem é uma cutscene: ela
+    /// atravessa o portão sozinha, a tela escurece e a próxima fase carrega.
     /// </summary>
     [RequireComponent(typeof(BoxCollider))]
     public class LevelExit : MonoBehaviour
     {
         [SerializeField, Min(1)] int gateNumber = 1;
-        [SerializeField] string lostItem = "Coroa";
         [SerializeField] string nextScene = "";
         [SerializeField] string endMessage = "Fim do greybox do Capítulo 1.";
         [SerializeField, Min(0f)] float messageDuration = 2.5f;
         [SerializeField] LayerMask playerMask;
         [Tooltip("Distância (no plano) do centro do portão em que a Inanna precisa chegar depois que ele abre.")]
         [SerializeField, Min(0.5f)] float passDistance = 1.8f;
+        [Tooltip("Quanto a Inanna anda além do portão na cutscene.")]
+        [SerializeField, Min(0f)] float walkThrough = 4f;
 
-        enum Step { Idle, ShowingLoss, ShowingEnd, Done }
+        enum Step { Idle, ShowingEnd, Done }
 
         bool _triggered;
         bool _requiresOffering;
@@ -60,46 +62,51 @@ namespace Inanna.Levels
             }
             _triggered = true;
 
-            bool lostHere = false;
             if (PlayerSession.TryGetMeForGate(gateNumber, out DivineMe me) && PlayerSession.HasMe(me))
             {
                 PlayerProgress progress = other.GetComponentInParent<PlayerProgress>();
                 if (progress) progress.LoseMeAtGate(gateNumber);
                 else PlayerSession.LoseMe(me);
-                lostHere = true;
             }
+            StartCoroutine(PassThrough(other.transform));
+        }
 
-            _message = lostHere ? $"{gateNumber}º Portão\nInanna entrega: {lostItem}" : $"Inanna atravessa o {gateNumber}º Portão";
+        IEnumerator PassThrough(Transform player)
+        {
+            CutsceneDirector.Begin();
+            Vector3 direction = transform.position - player.position;
+            direction.y = 0f;
+            if (direction.sqrMagnitude < 0.01f) direction = player.forward;
+            Vector3 beyond = new Vector3(transform.position.x, player.position.y, transform.position.z) + direction.normalized * walkThrough;
+
+            yield return CutsceneDirector.WalkPlayer(new Vector3(transform.position.x, player.position.y, transform.position.z), 2.8f, 2f);
+            StartCoroutine(CutsceneDirector.Fade(1f, 1.1f));
+            yield return CutsceneDirector.WalkPlayer(beyond, 2.8f, 1.3f);
+            yield return new WaitForSeconds(0.3f);
+
+            if (!string.IsNullOrEmpty(nextScene))
+            {
+                _step = Step.Done;
+                CutsceneDirector.LoadScene(nextScene);
+                yield break;
+            }
+            CutsceneDirector.End();
+            StartCoroutine(CutsceneDirector.Fade(0f, 0.6f));
+            _message = endMessage;
             PauseState.Pause(this);
             _timer = 0f;
-            _step = Step.ShowingLoss;
+            _step = Step.ShowingEnd;
         }
 
         void Update()
         {
-            if (_step == Step.Idle || _step == Step.Done) return;
-            // Unscaled: the game is paused while the message is on screen.
+            if (_step != Step.ShowingEnd) return;
+            // Unscaled: o jogo fica pausado com a mensagem na tela.
             _timer += Time.unscaledDeltaTime;
             if (_timer < messageDuration) return;
-            _timer = 0f;
-
-            if (_step == Step.ShowingLoss && !string.IsNullOrEmpty(nextScene))
-            {
-                _step = Step.Done;
-                PauseState.Resume(this);
-                SceneManager.LoadScene(nextScene);
-            }
-            else if (_step == Step.ShowingLoss)
-            {
-                _step = Step.ShowingEnd;
-                _message = endMessage;
-            }
-            else
-            {
-                _step = Step.Done;
-                _message = null;
-                PauseState.Resume(this);
-            }
+            _step = Step.Done;
+            _message = null;
+            PauseState.Resume(this);
         }
 
         void OnGUI()

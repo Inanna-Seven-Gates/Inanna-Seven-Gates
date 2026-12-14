@@ -4476,6 +4476,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.ModularWall
   piece: {fileID: 919132149155446097, guid: 0bba35c35a3d61d4aad48698eed859e8, type: 3}
   baked: {fileID: 2100000, guid: 6244d7a335210244bb0595fdbf17be3a, type: 2}
+--- !u!1 &154313727
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1082867578}
+  - component: {fileID: 1456963945}
+  m_Layer: 0
+  m_Name: Guardas_Lanterna_Andar_Superior
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
 --- !u!1 &154758956
 GameObject:
   m_ObjectHideFlags: 0
@@ -8424,8 +8441,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.LevelExit
   gateNumber: 7
-  lostItem: Manto
-  nextScene: 
+  nextScene: Trono_Greybox
   endMessage: "Fim do greybox do Cap\xEDtulo 1.\nO Trono e a Ereshkigal ainda n\xE3o
     existem."
   messageDuration: 2.5
@@ -8433,6 +8449,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 1024
   passDistance: 1.8
+  walkThrough: 4
 --- !u!65 &379754616
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -21315,6 +21332,9 @@ MonoBehaviour:
   fadeOnChange: 1
   fadeOut: 0.12
   fadeIn: 0.25
+  lightByFloor:
+  - 1
+  - 0.12
   refreshInterval: 0.15
   rescanInterval: 1
 --- !u!1 &1037111233
@@ -22132,6 +22152,21 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 317837672}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &1082867578
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 154313727}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 25, y: 6.5, z: -22.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1087963638
 GameObject:
@@ -27049,6 +27084,8 @@ MonoBehaviour:
     m_Bits: 2048
   gateSinkDuration: 1.6
   glowColor: {r: 1, g: 0.82, b: 0.45, a: 1}
+  requiredSwitches: []
+  lockedText: "O pedestal n\xE3o responde. Falta algo no santu\xE1rio."
   customLines: []
 --- !u!1 &1356664495
 GameObject:
@@ -29910,6 +29947,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1451993613}
   m_Mesh: {fileID: 0}
+--- !u!114 &1456963945
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 154313727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d52c4d22d5d946279e68d3a458898d55, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inanna.Levels.GuardPatrolZone
+  size: {x: 64, y: 4, z: 60}
+  enemyMask:
+    serializedVersion: 2
+    m_Bits: 2048
+  viewDistance: 9
+  viewAngle: 80
+  patrolLength: 6
+  patrolAxis: {x: 0, y: 0, z: 0}
+  lanterns: 1
 --- !u!1 &1471440134
 GameObject:
   m_ObjectHideFlags: 0
@@ -44260,3 +44318,4 @@ SceneRoots:
   - {fileID: 2031820548}
   - {fileID: 1580619417}
   - {fileID: 1897183572}
+  - {fileID: 1082867578}

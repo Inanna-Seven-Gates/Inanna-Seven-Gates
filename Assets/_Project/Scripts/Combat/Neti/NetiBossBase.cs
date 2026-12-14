@@ -47,8 +47,20 @@ namespace Inanna.Combat
         [SerializeField] float activationRange = 9f;
         [Tooltip("Multiplica a duração dos atordoamentos recebidos.")]
         [Range(0f, 1f)] [SerializeField] float stunResistance = 0.5f;
-        [Tooltip("Grava um checkpoint na posição da Inanna quando a luta começa (morrer volta direto para cá).")]
+        [Tooltip("Grava um checkpoint quando a luta começa, no último ponto em que a Inanna esteve antes de chegar na arena.")]
         [SerializeField] bool saveCheckpointOnActivate = true;
+        [Tooltip("O checkpoint fica onde a Inanna esteve pela última vez a esta distância além do alcance de ativação.")]
+        [SerializeField, Min(0f)] float checkpointBackoff = 5f;
+
+        [Header("Falas")]
+        [Tooltip("Conversa antes da luta. Só aparece na primeira tentativa (voltar do checkpoint pula).")]
+        [SerializeField] DialogueLine[] introLines = Array.Empty<DialogueLine>();
+        [Tooltip("Conversa depois que o Neti é derrotado.")]
+        [SerializeField] DialogueLine[] defeatLines = Array.Empty<DialogueLine>();
+        [SerializeField] float defeatDialogueDelay = 1.2f;
+
+        static readonly HashSet<string> IntroSeen = new();
+        bool _talking;
         [Tooltip("Frações de vida que iniciam cada nova fase, em ordem decrescente.")]
         [SerializeField] float[] phaseThresholds = { 0.5f };
 
@@ -134,10 +146,16 @@ namespace Inanna.Combat
 
             if (!Activated)
             {
+                if (PlayerAlive && PlayerDistance > activationRange + checkpointBackoff)
+                {
+                    _approachPoint = player.position;
+                    _hasApproachPoint = true;
+                }
                 if (!PlayerAlive || PlayerHidden || !IsSameFloor() || PlayerDistance > activationRange || !HasLineOfSight()) return false;
                 Activate();
             }
 
+            if (_talking) return false;
             if (Time.time < StunUntil)
             {
                 CancelAction();
@@ -171,15 +189,36 @@ namespace Inanna.Combat
             return !IsHitStunned;
         }
 
+        Vector3 _approachPoint;
+        bool _hasApproachPoint;
+
         void Activate()
         {
             Activated = true;
             detectionRange = Mathf.Max(detectionRange, 60f);
             loseInterestRange = Mathf.Max(loseInterestRange, 60f);
             LastKnownPlayerPosition = player.position;
+            string key = gameObject.scene.name + "/" + name;
+            if (introLines != null && introLines.Length > 0 && IntroSeen.Add(key))
+            {
+                _talking = true;
+                StopAgent();
+                FacePlayer(9999f);
+                DialogueBox.Show(introLines, null, _ =>
+                {
+                    _talking = false;
+                    BeginFight();
+                });
+                return;
+            }
+            BeginFight();
+        }
+
+        void BeginFight()
+        {
             Bar = BossHealthBar.Create(health, bossName, bossTitle);
             if (saveCheckpointOnActivate && PlayerAlive)
-                SaveSystem.SaveCheckpoint(gameObject.scene.name, player.position + Vector3.up * 0.1f);
+                SaveSystem.SaveCheckpoint(gameObject.scene.name, (_hasApproachPoint ? _approachPoint : player.position) + Vector3.up * 0.1f);
             OnActivated();
         }
 
@@ -217,6 +256,10 @@ namespace Inanna.Combat
                 yield return null;
             }
             transform.SetPositionAndRotation(endPosition, endRotation);
+
+            if (defeatLines == null || defeatLines.Length == 0) yield break;
+            yield return new WaitForSeconds(defeatDialogueDelay);
+            if (PlayerAlive) DialogueBox.Show(defeatLines, null, null);
         }
 
         protected override void OnDestroy()

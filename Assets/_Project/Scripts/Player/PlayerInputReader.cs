@@ -14,7 +14,7 @@ namespace Inanna.Player
         InputAction _move, _point, _attack, _throw, _dodge, _interact, _inventory, _weaponScroll;
         InputAction _selectWeapon, _selectPotion, _usePotion, _useMantle;
 
-        bool GameplayInputEnabled => !PauseState.IsPaused;
+        bool GameplayInputEnabled => !PauseState.IsPaused && !InputLock.IsLocked;
 
         public Vector2 Move => GameplayInputEnabled ? _move.ReadValue<Vector2>() : Vector2.zero;
         public Vector2 PointerPosition => _point.ReadValue<Vector2>();
