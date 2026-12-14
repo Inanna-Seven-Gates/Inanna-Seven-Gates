@@ -15,6 +15,8 @@ namespace Inanna.Levels
         [Tooltip("O que some quando a chave é pega (o modelo da chave).")]
         [SerializeField] GameObject visual;
         [SerializeField] LayerMask playerMask;
+        [Tooltip("Desligado: só é pega por Collect (ex.: interação com confirmação, como o esquife da P6).")]
+        [SerializeField] bool collectOnTouch = true;
         [SerializeField] UnityEvent onCollected = new UnityEvent();
 
         public event Action<bool> StateChanged;
@@ -32,7 +34,13 @@ namespace Inanna.Levels
 
         void OnTriggerEnter(Collider other)
         {
-            if (IsActivated || (playerMask.value & (1 << other.gameObject.layer)) == 0) return;
+            if (!collectOnTouch || (playerMask.value & (1 << other.gameObject.layer)) == 0) return;
+            Collect();
+        }
+
+        public void Collect()
+        {
+            if (IsActivated) return;
             SetActivatedImmediate(true);
             onCollected.Invoke();
         }
